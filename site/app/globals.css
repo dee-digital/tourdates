@@ -247,3 +247,5 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .genre-list b { font-size: 19px; }
 .genre-list span { color: var(--muted); font-size: 15px; }
 .genre-list small { margin-top: auto; font-weight: 700; color: var(--sea); }
+
+.region-pick { margin: 10px 0 0; font-size: 15px; color: var(--muted); }

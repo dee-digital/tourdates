@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       entryLabel(g) ? `Entry: ${entryLabel(g)}.` : "",
     ].filter(Boolean).join(" "),
     alternates: { canonical: `/gigs/${g.slug}` },
-    robots: g.status !== "scheduled" ? { index: false, follow: true } : undefined,
+    robots: g.status !== "scheduled" || g.region_status !== "live" ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -59,7 +59,7 @@ export default async function GigPage({ params }: Props) {
         eventLd(g, { venue: g.venue, performers: details.map((d) => d!.artist) }),
         breadcrumbLd([{ name: g.venue_name, path: `/venues/${g.venue_slug}` }, { name: g.title, path: `/gigs/${g.slug}` }]),
       ]} />
-      <Crumbs items={[{ name: "Gigs", path: "/gigs" }, { name: g.venue_name, path: `/venues/${g.venue_slug}` }, { name: g.title }]} />
+      <Crumbs items={[{ name: g.region_name, path: `/${g.city_slug}/${g.region_slug}` }, { name: g.venue_name, path: `/venues/${g.venue_slug}` }, { name: g.title }]} />
 
       {g.status === "removed" && (
         <p className="notice gone">This gig has been taken off {g.venue_name}&apos;s listings, so it may have been cancelled or moved. Check with the venue.</p>

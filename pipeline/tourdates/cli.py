@@ -12,9 +12,11 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="tourdates")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("migrate", help="create tables")
-    sub.add_parser("seed", help="load the Northern Beaches research")
-    c = sub.add_parser("crawl", help="the daily run")
+    sd = sub.add_parser("seed", help="load every region's research (db/seed)")
+    sd.add_argument("--region", help="only this region's folder, e.g. northern-beaches")
+    c = sub.add_parser("crawl", help="the weekly run")
     c.add_argument("--only", help="venue slug or source URL")
+    c.add_argument("--region", help="only this region's venues, e.g. northern-beaches")
     c.add_argument("--no-ai", action="store_true", help="structured data only (no API costs)")
     c.add_argument("--no-enrich", action="store_true")
     sub.add_parser("enrich", help="find websites, YouTube, Spotify for artists")
@@ -29,9 +31,9 @@ def main(argv: list[str] | None = None) -> None:
         return
     with db.connect() as conn:
         if args.cmd == "seed":
-            result = seed.seed(conn, crawl.today_local())
+            result = seed.seed(conn, crawl.today_local(), region=args.region)
         elif args.cmd == "crawl":
-            result = crawl.run(conn, only=args.only, use_ai=not args.no_ai, enrich=not args.no_enrich)
+            result = crawl.run(conn, only=args.only, region=args.region, use_ai=not args.no_ai, enrich=not args.no_enrich)
         elif args.cmd == "enrich":
             result = {"enriched": crawl.enrich_due_artists(conn)}
         elif args.cmd == "genres":

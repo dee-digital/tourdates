@@ -23,11 +23,18 @@ def q(v):
 
 V = lambda slug: f"(SELECT id FROM venues WHERE slug={q(slug)})"
 out = []
-rows = c.execute("SELECT * FROM venues ORDER BY id").fetchall()
+# Region settings (db/seed/regions.json) always overwrite Neon's, so a region goes live by changing its status there.
+for r in c.execute("SELECT * FROM regions ORDER BY sort, id").fetchall():
+    cols = ["slug", "name", "city", "city_slug", "state", "timezone", "status", "sort", "tagline", "phrase", "nickname", "intro", "place"]
+    vals = ",".join(q(r[k]) for k in cols) + "," + q(json.dumps(r["zones"])) + "::jsonb"
+    out.append(f"INSERT INTO regions ({','.join(cols)},zones) VALUES ({vals}) ON CONFLICT (slug) DO UPDATE SET "
+               + ",".join(f"{k}=EXCLUDED.{k}" for k in cols[1:] + ["zones"]))
+R = lambda slug: f"(SELECT id FROM regions WHERE slug={q(slug)})"
+rows = c.execute("SELECT v.*, r.slug AS rslug FROM venues v LEFT JOIN regions r ON r.id = v.region_id ORDER BY v.id").fetchall()
 new_v = [r for r in rows if r["slug"] not in kv]
 if new_v:
     out.append("INSERT INTO venues (slug,name,suburb,region_id,website,instagram,notes) VALUES " + ",".join(
-        f"({q(r['slug'])},{q(r['name'])},{q(r['suburb'])},(SELECT id FROM regions WHERE slug='northern-beaches'),{q(r['website'])},{q(r['instagram'])},{q(r['notes'])})"
+        f"({q(r['slug'])},{q(r['name'])},{q(r['suburb'])},{R(r['rslug'])},{q(r['website'])},{q(r['instagram'])},{q(r['notes'])})"
         for r in new_v) + " ON CONFLICT (slug) DO NOTHING")
 src = c.execute("SELECT s.*, v.slug AS vslug FROM sources s LEFT JOIN venues v ON v.id=s.venue_id ORDER BY s.id").fetchall()
 out.append("INSERT INTO sources (venue_id,kind,url,fetch_method,trust) VALUES " + ",".join(

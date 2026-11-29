@@ -211,3 +211,19 @@ def test_genre_keywords():
     researched = load_researched()
     assert len(researched) >= 109
     assert all(keys and set(keys) <= set(GENRES) for keys in researched.values())
+
+
+def test_regions_file():
+    import json
+    from tourdates.config import db_dir
+    regions = json.loads((db_dir() / "seed" / "regions.json").read_text())
+    slugs = [r["slug"] for r in regions]
+    assert len(slugs) == len(set(slugs))
+    for r in regions:
+        assert r["status"] in ("live", "building", "hidden")
+        assert r["city_slug"] and r["name"] and r["slug"]
+        assert (db_dir() / "seed" / "regions" / r["slug"] / "venues.csv").exists(), r["slug"]
+        keys = [z["key"] for z in r["zones"]]
+        assert len(keys) == len(set(keys))
+        suburbs = [s.lower() for z in r["zones"] for s in z["suburbs"]]
+        assert len(suburbs) == len(set(suburbs)), f"{r['slug']}: a suburb is in two zones"

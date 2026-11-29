@@ -2,40 +2,50 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/Chrome";
 import { listVenues } from "@/lib/queries";
-import { REGION_NAME, shortDate } from "@/lib/format";
+import { coverage, liveRegions, regionPath } from "@/lib/regions";
+import { shortDate } from "@/lib/format";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: `Live music venues on the ${REGION_NAME}`,
-  description: `Pubs, breweries, RSLs and clubs with live music on Sydney's ${REGION_NAME}, and what's on at each.`,
-  alternates: { canonical: "/venues" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const regions = await liveRegions();
+  return {
+    title: `Live music venues ${coverage(regions, false)}`,
+    description: `Pubs, breweries, RSLs and clubs with live music ${coverage(regions)}, and what's on at each.`,
+    alternates: { canonical: "/venues" },
+  };
+}
 
 export default async function VenuesPage() {
-  const venues = await listVenues();
+  const [venues, regions] = await Promise.all([listVenues(), liveRegions()]);
   return (
     <main className="wrap">
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "Venues" }]} />
       <div className="stack">
-        <h1 className="title">Live music venues on the {REGION_NAME}</h1>
-        <p className="lede">{venues.length} venues, from Manly to Avalon.</p>
+        <h1 className="title">Live music venues {coverage(regions, false)}</h1>
+        <p className="lede">{venues.length} venues{regions.length === 1 && regions[0].tagline ? `, ${regions[0].tagline}` : ""}.</p>
       </div>
-      <section className="card">
-        <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {venues.map((v) => (
-            <li key={v.slug} className="gig-row" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-              <span className="what">
-                <Link className="t" href={`/venues/${v.slug}`}>{v.name}</Link>
-                <span className="where">{v.suburb}</span>
-              </span>
-              <span className="entry">
-                {v.upcoming ? `${v.upcoming} upcoming · next ${shortDate(v.next_date)}` : "No lineups online"}
-              </span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      {regions.map((r) => {
+        const list = venues.filter((v) => v.region_slug === r.slug);
+        return (
+          <section key={r.slug} id={r.slug} className="card stack" style={{ marginTop: 24 }}>
+            {regions.length > 1 && <h2 className="h2"><Link href={regionPath(r)}>{r.name}</Link></h2>}
+            <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
+              {list.map((v) => (
+                <li key={v.slug} className="gig-row" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
+                  <span className="what">
+                    <Link className="t" href={`/venues/${v.slug}`}>{v.name}</Link>
+                    <span className="where">{v.suburb}</span>
+                  </span>
+                  <span className="entry">
+                    {v.upcoming ? `${v.upcoming} upcoming · next ${shortDate(v.next_date)}` : "No lineups online"}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+      })}
     </main>
   );
 }

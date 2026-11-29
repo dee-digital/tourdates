@@ -1,6 +1,5 @@
 export const SITE_URL = (process.env.SITE_URL || "https://tourdates.info").replace(/\/$/, "");
 export const TZ = "Australia/Sydney";
-export const REGION_NAME = "Northern Beaches";
 
 function parts(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);

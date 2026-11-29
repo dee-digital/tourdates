@@ -1,28 +1,6 @@
 /** Pure helpers shared by server and client components for showing gigs. */
 import type { Gig } from "./queries";
 
-export type AreaKey = "manly" | "middle" | "pittwater";
-
-export const AREAS: { key: AreaKey; label: string; hint: string }[] = [
-  { key: "manly", label: "Manly & Freshwater", hint: "Manly, Freshwater, Balgowlah" },
-  { key: "middle", label: "Brookvale to Narrabeen", hint: "Brookvale, Dee Why, Collaroy, Narrabeen" },
-  { key: "pittwater", label: "Pittwater", hint: "Mona Vale to Palm Beach" },
-];
-
-const AREA_OF: Record<string, AreaKey> = {
-  manly: "manly", freshwater: "manly", balgowlah: "manly", fairlight: "manly", queenscliff: "manly",
-  "curl curl": "manly", "north curl curl": "manly",
-  brookvale: "middle", "dee why": "middle", "manly vale": "middle", collaroy: "middle", narrabeen: "middle",
-  "north narrabeen": "middle", belrose: "middle", "frenchs forest": "middle", forestville: "middle", cromer: "middle",
-  "mona vale": "pittwater", warriewood: "pittwater", "elanora heights": "pittwater", newport: "pittwater",
-  "avalon beach": "pittwater", avalon: "pittwater", "church point": "pittwater", bayview: "pittwater",
-  "palm beach": "pittwater", "whale beach": "pittwater", bilgola: "pittwater",
-};
-
-export function areaOf(suburb: string): AreaKey | null {
-  return AREA_OF[suburb.trim().toLowerCase()] ?? null;
-}
-
 const GENERIC_TITLE = [
   /^(mon|tues|wednes|thurs|fri|satur|sun)day\b.*\bbill$/i,
   /\bsession,?\s+\d{1,2}\s+[a-z]{3}/i,

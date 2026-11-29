@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { Gig } from "@/lib/queries";
-import { AREAS, type AreaKey, areaOf, headline, isOnNow, isOver } from "@/lib/gigview";
+import { headline, isOnNow, isOver } from "@/lib/gigview";
+import type { Zone } from "@/lib/regions";
 import { longDate, timeRange } from "@/lib/format";
 import { GENRES, type GenreKey, genre as genreOf, isGenreKey } from "@/lib/genres";
 import { GigRow, groupByDay } from "./GigList";
@@ -63,11 +64,17 @@ function sydneyNow(): { today: string; minutes: number } {
   return { today, minutes: h * 60 + m };
 }
 
+function inZone(g: Gig, z: Zone): boolean {
+  if (z.region) return g.region_slug === z.region;
+  const suburb = g.suburb.trim().toLowerCase();
+  return (z.suburbs ?? []).some((s) => s.toLowerCase() === suburb);
+}
+
 export default function GigBrowser({
-  gigs, today: serverToday, initialWhen, showTonight,
-}: { gigs: Gig[]; today: string; initialWhen: When; showTonight?: boolean }) {
+  gigs, today: serverToday, initialWhen, showTonight, zones = [],
+}: { gigs: Gig[]; today: string; initialWhen: When; showTonight?: boolean; zones?: Zone[] }) {
   const [when, setWhen] = useState<When>(initialWhen);
-  const [area, setArea] = useState<AreaKey | null>(null);
+  const [area, setArea] = useState<string | null>(null);
   const [free, setFree] = useState(false);
   const [genre, setGenre] = useState<GenreKey | null>(null);
   const [now, setNow] = useState<{ today: string; minutes: number } | null>(null);
@@ -77,8 +84,8 @@ export default function GigBrowser({
     const p = new URLSearchParams(window.location.search);
     const w = p.get("when") as When | null;
     if (w && WHEN.some((x) => x.key === w)) setWhen(w);
-    const a = p.get("area") as AreaKey | null;
-    if (a && AREAS.some((x) => x.key === a)) setArea(a);
+    const a = p.get("area");
+    if (a && zones.some((x) => x.key === a)) setArea(a);
     if (p.get("free") === "1") setFree(true);
     const g = p.get("genre");
     if (isGenreKey(g)) setGenre(g);
@@ -101,8 +108,11 @@ export default function GigBrowser({
   const today = now?.today ?? serverToday;
   // Everything but the genre, so each genre chip can show how many gigs it would leave.
   const unGenred = useMemo(
-    () => gigs.filter((g) => (!area || areaOf(g.suburb) === area) && (!free || g.is_free)),
-    [gigs, area, free],
+    () => {
+      const zone = zones.find((z) => z.key === area);
+      return gigs.filter((g) => (!zone || inZone(g, zone)) && (!free || g.is_free));
+    },
+    [gigs, area, free, zones],
   );
   const base = useMemo(
     () => (genre ? unGenred.filter((g) => g.genres?.includes(genre)) : unGenred),
@@ -146,7 +156,7 @@ export default function GigBrowser({
           ))}
         </div>
         <div className="chip-row">
-          {AREAS.map((a) => (
+          {zones.map((a) => (
             <button key={a.key} type="button" className="fchip soft" title={a.hint} aria-pressed={area === a.key}
               onClick={() => setArea(area === a.key ? null : a.key)}>
               {a.label}
@@ -197,7 +207,7 @@ export default function GigBrowser({
         {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
         {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
         {genre ? `, ${genreOf(genre)!.label}` : ""}
-        {area ? ` in ${AREAS.find((a) => a.key === area)!.label}` : ""}{free ? ", free entry" : ""}
+        {area ? ` in ${zones.find((a) => a.key === area)?.label ?? ""}` : ""}{free ? ", free entry" : ""}
       </p>
 
       {shown.length ? (

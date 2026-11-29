@@ -2,23 +2,27 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/Chrome";
 import { listArtists } from "@/lib/queries";
-import { REGION_NAME, shortDate } from "@/lib/format";
+import { shortDate } from "@/lib/format";
+import { coverage, liveRegions } from "@/lib/regions";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: `Artists playing the ${REGION_NAME}`,
-  description: `Bands, solo acts and DJs with upcoming gigs on Sydney's ${REGION_NAME}, and when they're playing next.`,
-  alternates: { canonical: "/artists" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const regions = await liveRegions();
+  return {
+    title: `Artists with gigs ${coverage(regions, false)}`,
+    description: `Bands, solo acts and DJs with upcoming gigs ${coverage(regions)}, and when they're playing next.`,
+    alternates: { canonical: "/artists" },
+  };
+}
 
 export default async function ArtistsPage() {
-  const artists = await listArtists();
+  const [artists, regions] = await Promise.all([listArtists(), liveRegions()]);
   return (
     <main className="wrap">
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "Artists" }]} />
       <div className="stack">
-        <h1 className="title">Artists playing the {REGION_NAME}</h1>
+        <h1 className="title">Artists with gigs {coverage(regions, false)}</h1>
         <p className="lede">{artists.length} acts with gigs coming up.</p>
       </div>
       <section className="card">

@@ -1,0 +1,68 @@
+[
+  {
+    "slug": "northern-beaches",
+    "name": "Northern Beaches",
+    "phrase": "on the Northern Beaches",
+    "nickname": "the beaches",
+    "city": "Sydney",
+    "city_slug": "sydney",
+    "state": "NSW",
+    "timezone": "Australia/Sydney",
+    "status": "live",
+    "sort": 1,
+    "tagline": "Manly to Palm Beach",
+    "intro": "Every gig from Manly to Palm Beach: pubs, breweries, RSLs and clubs, checked against the venues' own listings every week. Most of them are free.",
+    "zones": [
+      {
+        "key": "manly",
+        "label": "Manly & Freshwater",
+        "hint": "Manly, Freshwater, Balgowlah",
+        "suburbs": [
+          "Manly",
+          "Freshwater",
+          "Balgowlah",
+          "Fairlight",
+          "Queenscliff",
+          "Curl Curl",
+          "North Curl Curl"
+        ]
+      },
+      {
+        "key": "middle",
+        "label": "Brookvale to Narrabeen",
+        "hint": "Brookvale, Dee Why, Collaroy, Narrabeen",
+        "suburbs": [
+          "Brookvale",
+          "Dee Why",
+          "Manly Vale",
+          "Collaroy",
+          "Narrabeen",
+          "North Narrabeen",
+          "Belrose",
+          "Frenchs Forest",
+          "Forestville",
+          "Cromer"
+        ]
+      },
+      {
+        "key": "pittwater",
+        "label": "Pittwater",
+        "hint": "Mona Vale to Palm Beach",
+        "suburbs": [
+          "Mona Vale",
+          "Warriewood",
+          "Elanora Heights",
+          "Newport",
+          "Avalon Beach",
+          "Avalon",
+          "Church Point",
+          "Bayview",
+          "Palm Beach",
+          "Whale Beach",
+          "Bilgola"
+        ]
+      }
+    ],
+    "place": "the Northern Beaches"
+  }
+]

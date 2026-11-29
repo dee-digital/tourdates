@@ -1,16 +1,18 @@
 import { GENRES } from "@/lib/genres";
 import { listAreas, listVenues, totals, upcomingGigs } from "@/lib/queries";
-import { REGION_NAME, SITE_URL, entryLabel, longDate, timeRange } from "@/lib/format";
+import { SITE_URL, entryLabel, longDate, timeRange } from "@/lib/format";
+import { coverage, liveRegions, regionPath, suburbPath } from "@/lib/regions";
 
 export const revalidate = 3600;
 
 /** A plain-text map of the site for AI assistants (https://llmstxt.org). */
 export async function GET() {
-  const [t, gigs, venues, areas] = await Promise.all([totals(), upcomingGigs({ days: 14 }), listVenues(), listAreas()]);
+  const [t, gigs, venues, areas, regions] = await Promise.all([
+    totals(), upcomingGigs({ days: 14 }), listVenues(), listAreas(), liveRegions()]);
   const lines = [
     "# tourdates.info",
     "",
-    `> Live music listings for Sydney's ${REGION_NAME}: every upcoming gig at pubs, breweries, RSLs and clubs, ` +
+    `> Live music listings ${coverage(regions)}: every upcoming gig at pubs, breweries, RSLs and clubs, ` +
       "compiled automatically every week from venue websites, ticketing pages and official Instagram accounts. " +
       "Each gig page links to its sources and shows when it was last checked.",
     "",
@@ -21,12 +23,12 @@ export async function GET() {
     `- [All upcoming gigs](${SITE_URL}/gigs): by date, with times and entry`,
     `- [Venues](${SITE_URL}/venues): every live music venue and what's on`,
     `- [Artists](${SITE_URL}/artists): acts with upcoming gigs, their tour dates, websites and official channels`,
-    `- [${REGION_NAME}](${SITE_URL}/areas/northern-beaches): gigs across the region`,
+    ...regions.map((r) => `- [${r.name}](${SITE_URL}${regionPath(r)}): gigs across the region${r.tagline ? ` (${r.tagline})` : ""}`),
     `- [Genres](${SITE_URL}/genres): gigs by genre (${GENRES.map((g) => g.label).join(", ")})`,
     `- [How the listings work](${SITE_URL}/about)`,
     "",
     "## Suburbs",
-    ...areas.map((a) => `- [${a.name}](${SITE_URL}/areas/${a.slug}): ${a.upcoming} upcoming gigs`),
+    ...areas.map((a) => `- [${a.name}](${SITE_URL}${suburbPath({ city_slug: a.city_slug, slug: a.region_slug }, a.name)}): ${a.upcoming} upcoming gigs`),
     "",
     "## Venues",
     ...venues.filter((v) => v.upcoming).map((v) => `- [${v.name}, ${v.suburb}](${SITE_URL}/venues/${v.slug}): ${v.upcoming} upcoming gigs`),

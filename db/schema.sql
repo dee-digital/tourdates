@@ -10,6 +10,23 @@ CREATE TABLE IF NOT EXISTS regions (
   name        TEXT NOT NULL,
   timezone    TEXT NOT NULL DEFAULT 'Australia/Sydney'
 );
+-- A region is a launchable area with its own hub page (/sydney/northern-beaches).
+-- 'building' regions are crawled and stored but kept off the menu, lists and sitemap
+-- (and noindexed) until they have enough gigs to look alive. Settings live in db/seed/regions.json.
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS city      TEXT NOT NULL DEFAULT 'Sydney';
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS city_slug TEXT NOT NULL DEFAULT 'sydney';
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS state     TEXT NOT NULL DEFAULT 'NSW';
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS status    TEXT NOT NULL DEFAULT 'building';
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS sort      INT NOT NULL DEFAULT 100;
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS tagline   TEXT;
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS phrase    TEXT;  -- "on the Northern Beaches", "in Wollongong"
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS nickname  TEXT;  -- "the beaches", for the home headline
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS intro     TEXT;
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS place     TEXT;  -- for the acknowledgement of country
+ALTER TABLE regions ADD COLUMN IF NOT EXISTS zones     JSONB NOT NULL DEFAULT '[]';
+DO $$ BEGIN
+  ALTER TABLE regions ADD CONSTRAINT regions_status_check CHECK (status IN ('live','building','hidden'));
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
 CREATE TABLE IF NOT EXISTS venues (
   id                SERIAL PRIMARY KEY,

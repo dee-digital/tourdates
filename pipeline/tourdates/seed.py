@@ -1,4 +1,9 @@
-"""Load the Northern Beaches research (db/seed/*.csv) into the database.
+"""Load the research for every region into the database.
+
+db/seed/regions.json      one entry per region: name, city, status (live/building), zones for the filters
+db/seed/regions/<slug>/   venues.csv and gigs.csv for that region
+db/seed/artist_genres.csv genres, shared by all regions (artists tour)
+
 
 Each seed gig was read off its source page during research, so it is stored
 as a sighting of that source with verified=True. From then on the daily crawl
@@ -7,6 +12,7 @@ keeps it current like any other gig.
 from __future__ import annotations
 
 import csv
+import json
 from collections import OrderedDict
 from datetime import date
 from pathlib import Path
@@ -22,7 +28,6 @@ TICKETING_HOSTS = ("trybooking.com", "humanitix.com", "moshtix.com", "ticketek.c
                    "eventbrite.com", "ticketmaster.com", "untappd.com", "megatix.com")
 AGGREGATOR_HOSTS = ("songkick.com", "bandsintown.com", "pittwateronlinenews.com", "northernbeaches.nsw.gov.au",
                     "jambase.com", "allevents.in", "whatson.cityofsydney.nsw.gov.au")
-REGION = ("northern-beaches", "Northern Beaches", "Australia/Sydney")
 
 
 def source_kind(url: str) -> str:
@@ -51,10 +56,25 @@ def get_source(conn, url: str, venue_id: int, fetch_method: str = "http") -> dic
     return row
 
 
-def load_venues(conn, path: Path) -> dict[str, dict]:
-    region_id = conn.execute("""INSERT INTO regions (slug, name, timezone) VALUES (%s,%s,%s)
-                                ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name RETURNING id""",
-                             REGION).fetchone()["id"]
+def load_regions(conn, path: Path) -> list[dict]:
+    """Upsert every region's settings. Returns them in order, each with its database id."""
+    regions = json.loads(path.read_text(encoding="utf-8"))
+    for r in regions:
+        r["id"] = conn.execute("""
+            INSERT INTO regions (slug, name, city, city_slug, state, timezone, status, sort, tagline, phrase, nickname, intro, place, zones)
+            VALUES (%(slug)s, %(name)s, %(city)s, %(city_slug)s, %(state)s, %(timezone)s, %(status)s, %(sort)s,
+                    %(tagline)s, %(phrase)s, %(nickname)s, %(intro)s, %(place)s, %(zones)s::jsonb)
+            ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, city = EXCLUDED.city, city_slug = EXCLUDED.city_slug,
+              state = EXCLUDED.state, timezone = EXCLUDED.timezone, status = EXCLUDED.status, sort = EXCLUDED.sort,
+              tagline = EXCLUDED.tagline, phrase = EXCLUDED.phrase, nickname = EXCLUDED.nickname, intro = EXCLUDED.intro, place = EXCLUDED.place, zones = EXCLUDED.zones
+            RETURNING id""",
+            {**{k: r.get(k) for k in ("slug", "name", "city", "city_slug", "state", "tagline", "phrase", "nickname", "intro", "place")},
+             "timezone": r.get("timezone", "Australia/Sydney"), "status": r.get("status", "building"),
+             "sort": r.get("sort", 100), "zones": json.dumps(r.get("zones", []))}).fetchone()["id"]
+    return regions
+
+
+def load_venues(conn, path: Path, region_id: int) -> dict[str, dict]:
     venues: dict[str, dict] = {}
     with path.open(newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -67,6 +87,7 @@ def load_venues(conn, path: Path) -> dict[str, dict]:
             v = conn.execute("""INSERT INTO venues (slug, name, suburb, region_id, website, instagram, notes)
                                 VALUES (%s,%s,%s,%s,%s,%s,%s)
                                 ON CONFLICT (slug) DO UPDATE SET name=EXCLUDED.name, suburb=EXCLUDED.suburb,
+                                  region_id=EXCLUDED.region_id,
                                   website=COALESCE(EXCLUDED.website, venues.website),
                                   instagram=COALESCE(EXCLUDED.instagram, venues.instagram),
                                   notes=EXCLUDED.notes, updated_at=now()
@@ -130,10 +151,16 @@ def load_gigs(conn, path: Path, venues: dict[str, dict], today: date) -> int:
     return count
 
 
-def seed(conn, today: date) -> dict:
+def seed(conn, today: date, region: str | None = None) -> dict:
     seed_dir = db_dir() / "seed"
-    venues = load_venues(conn, seed_dir / "venues.csv")
-    n = load_gigs(conn, seed_dir / "gigs.csv", venues, today)
-    decided = genres.assign(conn)
-    return {"venues": len(venues), "events": n, "genres": decided,
-            "artists": conn.execute("SELECT count(*) AS n FROM artists").fetchone()["n"]}
+    summary: dict = {"regions": {}}
+    for r in load_regions(conn, seed_dir / "regions.json"):
+        folder = seed_dir / "regions" / r["slug"]
+        if (region and r["slug"] != region) or not (folder / "venues.csv").exists():
+            continue
+        venues = load_venues(conn, folder / "venues.csv", r["id"])
+        n = load_gigs(conn, folder / "gigs.csv", venues, today) if (folder / "gigs.csv").exists() else 0
+        summary["regions"][r["slug"]] = {"status": r.get("status"), "venues": len(venues), "events": n}
+    summary["genres"] = genres.assign(conn)
+    summary["artists"] = conn.execute("SELECT count(*) AS n FROM artists").fetchone()["n"]
+    return summary

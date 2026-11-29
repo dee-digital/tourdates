@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { totals } from "@/lib/queries";
-import { REGION_NAME, longDate, plural } from "@/lib/format";
+import { longDate, plural } from "@/lib/format";
+import { coverage, liveRegions, regionPath } from "@/lib/regions";
 
 export function JsonLd({ data }: { data: object | object[] }) {
   const items = (Array.isArray(data) ? data : [data]).filter((d) => Object.keys(d).length);
@@ -14,7 +15,11 @@ export function JsonLd({ data }: { data: object | object[] }) {
   );
 }
 
-export function Header() {
+export async function Header() {
+  const regions = await liveRegions();
+  // One region: link straight to it. Several: the city page (or the first city) lists them.
+  const areaLink = regions.length === 1 ? regionPath(regions[0]) : regions.length ? `/${regions[0].city_slug}` : "/";
+  const areaName = regions.length === 1 ? regions[0].name : "Areas";
   return (
     <header className="site-header">
       <div className="wrap">
@@ -30,7 +35,7 @@ export function Header() {
           <Link href="/venues">Venues</Link>
           <Link href="/artists">Artists</Link>
           <Link href="/genres">Genres</Link>
-          <Link href="/areas/northern-beaches"><span className="long">{REGION_NAME}</span><span className="short" aria-hidden="true">Area</span></Link>
+          <Link href={areaLink}><span className="long">{areaName}</span><span className="short" aria-hidden="true">Area</span></Link>
         </nav>
       </div>
     </header>
@@ -47,12 +52,15 @@ export async function Freshness() {
   );
 }
 
-export function Footer() {
+export async function Footer() {
+  const regions = await liveRegions();
+  const places = regions.map((r) => r.place ?? r.name);
+  const placeList = places.length > 1 ? `${places.slice(0, -1).join(", ")} and ${places[places.length - 1]}` : places[0] ?? "these areas";
   return (
     <footer className="site-footer">
       <div className="wrap">
         <p style={{ margin: 0 }}>
-          <b>tourdates.info</b> lists live music on Sydney&apos;s Northern Beaches,
+          <b>tourdates.info</b> lists live music {coverage(regions)},
           compiled every week from venue websites, ticketing pages and official Instagram accounts.
           Every listing links to where we found it.
         </p>
@@ -61,8 +69,8 @@ export function Footer() {
           <Link href="/sitemap.xml">Sitemap</Link>
         </p>
         <p className="ack" style={{ margin: 0 }}>
-          We acknowledge the Traditional Custodians of the land and waters of the
-          Northern Beaches, and pay our respects to Elders past and present.
+          We acknowledge the Traditional Custodians of the land and waters of {placeList}, and pay our
+          respects to Elders past and present.
         </p>
       </div>
     </footer>

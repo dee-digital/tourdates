@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { regionPath, suburbPath } from "@/lib/regions";
 import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
 import { GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, venueLd } from "@/lib/jsonld";
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `What's on at ${venue.name}, ${venue.suburb}: ${stats.next30} gig${stats.next30 === 1 ? "" : "s"} in the next 30 days` +
       `${stats.free_share !== null ? `, ${stats.free_share}% free entry` : ""}. Times, lineups and entry, checked weekly.`,
     alternates: { canonical: `/venues/${venue.slug}` },
+    robots: venue.region_status === "live" ? undefined : { index: false, follow: true },
   };
 }
 
@@ -42,13 +44,15 @@ export default async function VenuePage({ params }: Props) {
   const gigs = await upcomingGigs({ venue: slug });
   const maxNight = Math.max(1, ...stats.nights.map((n) => n.n));
   const next = gigs[0];
+  const region = { city_slug: venue.city_slug, slug: venue.region_slug };
 
   return (
     <main className="wrap">
       <JsonLd data={[venueLd(venue, gigs),
-        breadcrumbLd([{ name: "Venues", path: "/venues" }, { name: venue.name, path: `/venues/${venue.slug}` }])]} />
-      <Crumbs items={[{ name: "Venues", path: "/venues" },
-        { name: venue.suburb, path: `/areas/${venue.suburb.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }, { name: venue.name }]} />
+        breadcrumbLd([{ name: venue.region_name, path: regionPath(region) },
+          { name: venue.suburb, path: suburbPath(region, venue.suburb) }, { name: venue.name, path: `/venues/${venue.slug}` }])]} />
+      <Crumbs items={[{ name: venue.region_name, path: regionPath(region) },
+        { name: venue.suburb, path: suburbPath(region, venue.suburb) }, { name: venue.name }]} />
 
       {venue.status === "possibly_closed" && (
         <p className="notice">We haven&apos;t found any gigs here for a while and the venue&apos;s listings aren&apos;t loading. It may have stopped live music.</p>

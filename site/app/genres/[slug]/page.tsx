@@ -6,7 +6,7 @@ import { GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, itemListLd } from "@/lib/jsonld";
 import { GENRES, genreBySlug } from "@/lib/genres";
 import { genreArtists, genreCounts, upcomingGigs } from "@/lib/queries";
-import { REGION_NAME } from "@/lib/format";
+import { coverage, liveRegions } from "@/lib/regions";
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -20,9 +20,11 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = genreBySlug((await params).slug);
   if (!g) return {};
+  const regions = await liveRegions();
+  const tag = regions.length === 1 && regions[0].tagline ? `, ${regions[0].tagline}` : "";
   return {
-    title: `${g.label} gigs on the ${REGION_NAME}`,
-    description: `Upcoming ${g.label.toLowerCase()} gigs on Sydney's ${REGION_NAME}, Manly to Palm Beach: who's playing, where, times and entry. ${g.about}`,
+    title: `${g.label} gigs ${coverage(regions, false)}`,
+    description: `Upcoming ${g.label.toLowerCase()} gigs ${coverage(regions)}${tag}: who's playing, where, times and entry. ${g.about}`,
     alternates: { canonical: `/genres/${g.slug}` },
   };
 }
@@ -30,21 +32,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function GenrePage({ params }: Props) {
   const g = genreBySlug((await params).slug);
   if (!g) notFound();
-  const [gigs, artists, counts] = await Promise.all([
+  const [gigs, artists, counts, regions] = await Promise.all([
     upcomingGigs({ genre: g.key, days: 120 }),
     genreArtists(g.key),
     genreCounts(),
+    liveRegions(),
   ]);
   const others = GENRES.filter((x) => x.key !== g.key && (counts[x.key] ?? 0) > 0);
   const free = gigs.filter((x) => x.is_free).length;
 
   return (
     <main className="wrap">
-      <JsonLd data={[itemListLd(`${g.label} gigs on the ${REGION_NAME}`, gigs),
+      <JsonLd data={[itemListLd(`${g.label} gigs ${coverage(regions, false)}`, gigs),
         breadcrumbLd([{ name: "Genres", path: "/genres" }, { name: g.label, path: `/genres/${g.slug}` }])]} />
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "Genres", path: "/genres" }, { name: g.label }]} />
       <div className="stack">
-        <p className="kicker accent">{REGION_NAME}, Sydney</p>
+        <p className="kicker accent">{regions.map((r) => r.name).join(" · ")}</p>
         <h1 className="title">{g.label} gigs</h1>
         <p className="lede">
           {g.about}{" "}

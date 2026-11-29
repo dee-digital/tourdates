@@ -32,7 +32,7 @@ def today_local() -> date:
     return datetime.now(settings.timezone).date()
 
 
-def due_sources(conn, *, only: str | None = None) -> list[dict]:
+def due_sources(conn, *, only: str | None = None, region: str | None = None) -> list[dict]:
     sql = """SELECT s.*, row_to_json(v) AS venue FROM sources s
              LEFT JOIN venues v ON v.id = s.venue_id
              WHERE s.status <> 'disabled'
@@ -42,6 +42,9 @@ def due_sources(conn, *, only: str | None = None) -> list[dict]:
     if only:
         sql += " AND (v.slug = %s OR s.url = %s)"
         params += [only, only]
+    if region:
+        sql += " AND v.region_id = (SELECT id FROM regions WHERE slug = %s)"
+        params.append(region)
     return conn.execute(sql + " ORDER BY s.id", params).fetchall()
 
 
@@ -228,7 +231,8 @@ def flush_revalidation(conn) -> int:
     paths = [r["path"] for r in conn.execute("SELECT path FROM revalidate_queue").fetchall()]
     if not paths or not settings.revalidate_secret:
         return 0
-    paths += ["/", "/gigs", "/sitemap.xml"]
+    paths += ["/", "/gigs", "/venues", "/genres", "/sitemap.xml"]
+    paths += [f"/{r['city_slug']}/{r['slug']}" for r in conn.execute("SELECT city_slug, slug FROM regions").fetchall()]
     for i in range(0, len(paths), 100):
         httpx.post(f"{settings.site_url}/api/revalidate", timeout=60,
                    headers={"Authorization": f"Bearer {settings.revalidate_secret}"},
@@ -237,12 +241,13 @@ def flush_revalidation(conn) -> int:
     return len(paths)
 
 
-def run(conn, *, only: str | None = None, use_ai: bool = True, enrich: bool = True) -> dict:
+def run(conn, *, only: str | None = None, region: str | None = None, use_ai: bool = True,
+        enrich: bool = True) -> dict:
     today = today_local()
     handle_reports(conn)
     ensure_artist_instagram_sources(conn)
     summary = {"sources": 0, "ok": 0, "degraded": 0, "broken": 0, "disabled": 0, "rediscovered": 0}
-    for source in due_sources(conn, only=only):
+    for source in due_sources(conn, only=only, region=region):
         summary["sources"] += 1
         try:
             if source["fetch_method"] == "instagram":

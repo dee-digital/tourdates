@@ -7,7 +7,8 @@ import { InstagramPost, SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import { artistLd, breadcrumbLd } from "@/lib/jsonld";
 import { getArtist, listArtists, pastGigs, upcomingGigs } from "@/lib/queries";
 import { genre } from "@/lib/genres";
-import { REGION_NAME, clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
+import { coverage, liveRegions } from "@/lib/regions";
+import { clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -28,12 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {};
   const next = (await upcomingGigs({ artist: slug, limit: 1 }))[0];
   const { artist, stats } = data;
+  const where = coverage(await liveRegions());
   return {
     title: `${artist.name} tour dates and gigs`,
     description: next
       ? `${artist.name}'s next gig is ${shortDate(next.event_date)} at ${next.venue_name}, ${next.suburb}. ` +
-        `${stats.upcoming} upcoming date${stats.upcoming === 1 ? "" : "s"} on the ${REGION_NAME}, with times and entry.`
-      : `Gigs ${artist.name} has played on Sydney's ${REGION_NAME}, and where to find them online.`,
+        `${stats.upcoming} upcoming date${stats.upcoming === 1 ? "" : "s"} ${where}, with times and entry.`
+      : `Gigs ${artist.name} has played ${where}, and where to find them online.`,
     alternates: { canonical: `/artists/${artist.slug}` },
   };
 }
@@ -64,7 +66,7 @@ export default async function ArtistPage({ params }: Props) {
             {(artist.genre_keys ?? []).map((k) => genre(k)).filter((g) => g !== undefined).map((g) => (
               <span key={g.key}><Link href={`/genres/${g.slug}`}>{g.label}</Link> · </span>
             ))}
-            Plays the {REGION_NAME}
+            {[...new Set([...upcoming, ...past].map((x) => x.region_name).filter(Boolean))].join(" & ") || "Live"} gigs
           </p>
           <h1 className="display">{artist.name}</h1>
           {artist.bio && <p className="lede">{artist.bio}</p>}

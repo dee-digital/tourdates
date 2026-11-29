@@ -2,20 +2,27 @@ import type { Metadata, Viewport } from "next";
 import { Footer, Freshness, Header } from "@/components/Chrome";
 import CloseMenus from "@/components/CloseMenus";
 import { SITE_URL } from "@/lib/format";
+import { coverage, liveRegions } from "@/lib/regions";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Live music and gigs on the Northern Beaches | tourdates.info",
-    template: "%s | tourdates.info",
-  },
-  description:
-    "Every gig on Sydney's Northern Beaches in one place: pubs, breweries, RSLs and clubs from Manly to Avalon, checked weekly against the venues' own listings.",
-  alternates: { canonical: "/" },
-  openGraph: { siteName: "tourdates.info", locale: "en_AU", type: "website" },
-  robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const regions = await liveRegions().catch(() => []);
+  const r = regions.length === 1 ? regions[0] : null;
+  const where = coverage(regions);
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: `Live music and gigs ${r ? r.phrase : where} | tourdates.info`,
+      template: "%s | tourdates.info",
+    },
+    description:
+      `Every gig ${where} in one place: pubs, breweries, RSLs and clubs${r?.tagline ? ` from ${r.tagline.replace(" to ", " to ")}` : ""}, ` +
+      "checked weekly against the venues' own listings.",
+    alternates: { canonical: "/" },
+    openGraph: { siteName: "tourdates.info", locale: "en_AU", type: "website" },
+    robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
+  };
+}
 
 export const viewport: Viewport = { themeColor: "#FFFFFF" };
 

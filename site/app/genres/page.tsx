@@ -3,15 +3,18 @@ import Link from "next/link";
 import { Crumbs } from "@/components/Chrome";
 import { GENRES } from "@/lib/genres";
 import { genreCounts } from "@/lib/queries";
-import { REGION_NAME } from "@/lib/format";
+import { coverage, liveRegions } from "@/lib/regions";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: `Gigs by genre on the ${REGION_NAME}`,
-  description: `Rock, covers, jazz, acoustic, DJs and more: upcoming gigs on Sydney's ${REGION_NAME} sorted by genre.`,
-  alternates: { canonical: "/genres" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const regions = await liveRegions();
+  return {
+    title: `Gigs by genre ${coverage(regions, false)}`,
+    description: `Rock, covers, jazz, acoustic, DJs and more: upcoming gigs ${coverage(regions)} sorted by genre.`,
+    alternates: { canonical: "/genres" },
+  };
+}
 
 export default async function GenresPage() {
   const counts = await genreCounts();
