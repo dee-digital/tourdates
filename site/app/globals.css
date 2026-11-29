@@ -1,5 +1,5 @@
-/* tourdates.info: light, sunny and flat. Mulish throughout, light-weight headlines in sentence case,
-   white and sand backgrounds, deep slate for ink, sun yellow as the accent (never as text on white). */
+/* tourdates.info: light, warm and flat. Figtree throughout, light-weight headlines in sentence case,
+   white and sand backgrounds, deep slate for ink, sunset orange as the accent (dark text on orange, never orange text on white). */
 :root {
   --white: #FFFFFF;
   --sand: #F7F4EC;
@@ -8,11 +8,11 @@
   --muted: #66727C;
   --line: #E4E1D8;
   --line-soft: #EEEBE3;
-  --sun: #FFCC33;
-  --sun-soft: #FFF3CC;
+  --sun: #FF7A33;
+  --sun-soft: #FFE9DC;
   --sea: #1F7A8C;
   --sea-soft: #E3F1F3;
-  --font: Mulish, "Segoe UI", system-ui, sans-serif;
+  --font: Figtree, "Segoe UI", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -77,7 +77,7 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .stat span { display: block; font-size: 14px; color: var(--muted); }
 
 .btn { display: inline-block; background: var(--sun); color: var(--ink); text-decoration: none; font-weight: 800; padding: 13px 22px; border: 0; font: inherit; font-weight: 800; cursor: pointer; }
-.btn:hover { background: #FFD966; color: var(--ink); }
+.btn:hover { background: #FF9457; color: var(--ink); }
 .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); padding: 13px 20px; }
 .btn.ghost:hover { background: var(--ink); color: var(--white); }
 .btn.dark { background: var(--ink); color: var(--white); }
@@ -87,8 +87,8 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .chip:hover { border-color: var(--ink); color: var(--ink); }
 .chip small { color: var(--muted); font-weight: 400; margin-left: 6px; }
 
-.tbc { display: inline-block; background: var(--sun-soft); color: #6B5200; font-size: 12px; font-weight: 700; padding: 2px 8px; }
-.notice { background: var(--sun-soft); color: #4A3A00; border-left: 4px solid var(--sun); padding: 14px 18px; font-size: 15px; }
+.tbc { display: inline-block; background: var(--sun-soft); color: #8C3A0C; font-size: 12px; font-weight: 700; padding: 2px 8px; }
+.notice { background: var(--sun-soft); color: #5C2607; border-left: 4px solid var(--sun); padding: 14px 18px; font-size: 15px; }
 .notice.gone { background: #FBE7E2; color: #6E1F08; border-left-color: #E0603F; }
 
 /* gig lists */
@@ -180,7 +180,7 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .gig-row .blurb { font-size: 14px; color: var(--muted); font-style: italic; }
 .gig-row .where b { font-weight: 700; color: var(--ink); margin-left: 6px; }
 .gig-row .where b::before { content: "· "; font-weight: 400; color: var(--muted); }
-.gig-row .onesource { font-size: 12px; color: #8A6D00; }
+.gig-row .onesource { font-size: 12px; color: #A4470F; }
 
 .gig-actions { display: flex; gap: 0; flex-wrap: wrap; border: 1px solid var(--line); width: fit-content; }
 .gig-actions .act { font: inherit; font-size: 14px; font-weight: 700; padding: 10px 16px; background: var(--white); color: var(--ink);
