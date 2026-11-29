@@ -93,7 +93,9 @@ export default async function GigPage({ params }: Props) {
               title={`${headline(g).main} at ${g.venue_name}`}
               text={`${headline(g).main} at ${g.venue_name}, ${shortDate(g.event_date)}${g.start_time ? ` ${clock(g.start_time)}` : ""}`}
               mapsUrl={mapsUrl(g.venue_name, g.suburb)}
-              icsPath={`/gigs/${g.slug}/calendar.ics`}
+              gig={{ slug: g.slug, title: g.title, event_date: g.event_date, start_time: g.start_time,
+                end_time: g.end_time, venue_name: g.venue_name, suburb: g.suburb, entry_text: g.entry_text,
+                is_free: g.is_free, artists: g.artists }}
             />
           )}
         </div>

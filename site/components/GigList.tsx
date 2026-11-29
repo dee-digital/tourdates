@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { genre } from "@/lib/genres";
+import AddToCalendar from "./AddToCalendar";
 import type { Gig } from "@/lib/queries";
 import { longDate, shortDate, timeRange } from "@/lib/format";
 import { headline, shortBlurb, shortEntry } from "@/lib/gigview";
@@ -37,7 +38,10 @@ export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean
           </span>
         )}
       </span>
-      <span className="entry">{entry}</span>
+      <span className="entry">
+        {entry && <span className="price">{entry}</span>}
+        {g.event_date && g.status === "scheduled" && <AddToCalendar g={g} compact />}
+      </span>
     </li>
   );
 }

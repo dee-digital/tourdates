@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import AddToCalendar from "./AddToCalendar";
+import type { CalGig } from "@/lib/calendar";
 
 /** Directions, add to calendar and share: what people actually do when planning a night out. */
-export default function GigActions({ url, title, text, mapsUrl, icsPath }: {
-  url: string; title: string; text: string; mapsUrl: string; icsPath: string;
+export default function GigActions({ url, title, text, mapsUrl, gig }: {
+  url: string; title: string; text: string; mapsUrl: string; gig: CalGig;
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -26,7 +28,7 @@ export default function GigActions({ url, title, text, mapsUrl, icsPath }: {
   return (
     <div className="gig-actions">
       <a className="act" href={mapsUrl} target="_blank" rel="noopener">Directions</a>
-      <a className="act" href={icsPath}>Add to calendar</a>
+      <AddToCalendar g={gig} />
       <button type="button" className="act" onClick={share}>Share</button>
       <button type="button" className="act" onClick={copy}>{copied ? "Link copied" : "Copy link"}</button>
     </div>

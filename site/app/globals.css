@@ -108,8 +108,8 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .gig-row .what a.t:hover { text-decoration: underline; text-decoration-color: var(--sun); }
 .gig-row .where { font-size: 14px; color: var(--muted); }
 .gig-row .where a { color: var(--muted); text-decoration-color: var(--line); }
-.gig-row .entry { font-size: 13px; font-weight: 800; white-space: nowrap; }
-.gig-row .entry:not(:empty) { background: var(--sea-soft); color: var(--sea); padding: 3px 8px; }
+.gig-row .entry { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.gig-row .price { font-size: 13px; font-weight: 800; white-space: nowrap; background: var(--sea-soft); color: var(--sea); padding: 3px 8px; }
 
 .facts { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; font-size: 15px; }
 .facts dt { font-weight: 700; }
@@ -201,6 +201,21 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
   border: 0; border-right: 1px solid var(--line); cursor: pointer; text-decoration: none; }
 .gig-actions .act:last-child { border-right: 0; }
 .gig-actions .act:hover { background: var(--sun-soft); }
+.gig-actions .cal { border-right: 1px solid var(--line); }
+.gig-actions .cal .act { border-right: 0; height: 100%; display: block; }
+
+/* Add to calendar menu */
+.cal { position: relative; }
+.cal > summary { list-style: none; cursor: pointer; }
+.cal > summary::-webkit-details-marker { display: none; }
+.cal-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 30px;
+  border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+.cal-btn:hover, .cal[open] > .cal-btn { border-color: var(--ink); background: var(--sun-soft); }
+.cal-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; margin: 0; padding: 6px 0;
+  list-style: none; background: var(--white); border: 1px solid var(--ink); box-shadow: 0 8px 24px rgba(34,48,58,.14); }
+.gig-actions .cal-menu { left: 0; right: auto; }
+.cal-menu a { display: block; padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.cal-menu a:hover { background: var(--sun-soft); }
 
 @media (max-width: 720px) {
   .filters { top: 0; margin: 0 -18px; padding: 10px 18px; }
@@ -209,7 +224,8 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
   .day h3 { top: 104px; }
   .tonight { margin: 0 -18px; padding: 20px 18px; }
   .gig-row { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; }
-  .gig-row .entry { grid-column: 2; justify-self: start; }
+  .gig-row .entry { grid-column: 2; justify-self: start; flex-direction: row; align-items: center; gap: 12px; }
+  .cal-menu { left: 0; right: auto; }
   .gig-row .what a.t { font-size: 16px; }
   .tonight-item { grid-template-columns: 1fr; }
   .ti-time { grid-row: auto; }

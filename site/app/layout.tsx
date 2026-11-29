@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Footer, Freshness, Header } from "@/components/Chrome";
+import CloseMenus from "@/components/CloseMenus";
 import { SITE_URL } from "@/lib/format";
 import "./globals.css";
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Freshness />
         {children}
         <Footer />
+        <CloseMenus />
       </body>
     </html>
   );
