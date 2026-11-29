@@ -14,7 +14,7 @@ from __future__ import annotations
 import csv
 import json
 from collections import OrderedDict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -134,10 +134,18 @@ def load_gigs(conn, path: Path, venues: dict[str, dict], today: date) -> int:
             instagram_handles={a["artist"]: a["instagram"] for a in acts if a["instagram"]},
             source_url=first["source"],
         )
-        gig = clean(raw, today)
+        # Each row was read off a live listing, so judge it as of the day before the gig: a past row is a
+        # record of what the venue programmed (history for venue pages), not a stale page.
+        as_of = today
+        if d:
+            try:
+                as_of = min(today, date.fromisoformat(d) - timedelta(days=1))
+            except ValueError:
+                pass
+        gig = clean(raw, as_of)
         if not d:
             gig.flags.append("weekday_mismatch")  # e.g. 7th Day's "Sun 30 Jan" (a Saturday)
-        mark_stale_page([gig], today)
+        mark_stale_page([gig], as_of)
         source = get_source(conn, first["source"], venue["id"],
                             "browser" if "buckettys" in first["source"] else "http")
         event_id = store.upsert_gig(conn, venue=venue, source=source, gig=gig,

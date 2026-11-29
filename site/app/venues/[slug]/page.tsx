@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { regionPath, suburbPath } from "@/lib/regions";
 import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
-import { GigsByDay } from "@/components/GigList";
+import { GigListFlat, GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, venueLd } from "@/lib/jsonld";
-import { getVenue, listVenues, upcomingGigs } from "@/lib/queries";
+import { getVenue, listVenues, pastGigs, upcomingGigs } from "@/lib/queries";
 import { clock, hostOf, longDate, shortDate } from "@/lib/format";
 import { mapsUrl } from "@/lib/gigview";
 
@@ -41,7 +41,8 @@ export default async function VenuePage({ params }: Props) {
   const data = await getVenue(slug);
   if (!data) notFound();
   const { venue, stats, regulars, sources } = data;
-  const gigs = await upcomingGigs({ venue: slug });
+  const [gigs, recent] = await Promise.all([upcomingGigs({ venue: slug }), pastGigs({ venue: slug, limit: 8 })]);
+  const ownPage = sources.find((s) => s.kind === "venue_page" || s.kind === "ticketing");
   const maxNight = Math.max(1, ...stats.nights.map((n) => n.n));
   const next = gigs[0];
   const region = { city_slug: venue.city_slug, slug: venue.region_slug };
@@ -65,7 +66,9 @@ export default async function VenuePage({ params }: Props) {
           <p className="lede">
             {gigs.length
               ? `${gigs.length} upcoming gig${gigs.length === 1 ? "" : "s"} listed.`
-              : "No upcoming gigs listed right now."}{" "}
+              : recent.length
+                ? "No new dates posted yet. We check the venue's listings every week."
+                : "No gigs listed yet. We check the venue's listings every week."}{" "}
             {stats.usual_start ? `Music usually starts around ${clock(stats.usual_start)}.` : ""}
           </p>
           <div className="actions">
@@ -84,16 +87,20 @@ export default async function VenuePage({ params }: Props) {
         )}
       </section>
 
+      {stats.tracked >= 3 && (
       <section aria-labelledby="nums" className="stack">
         <h2 id="nums" className="sr">{venue.name} by the numbers</h2>
         <div className="stats">
-          <Stat value={stats.next30} label="Gigs in the next 30 days" accent />
+          {stats.next30 > 0 || gigs.length > 0
+            ? <Stat value={stats.next30} label="Gigs in the next 30 days" accent />
+            : <Stat value={stats.tracked} label="Gigs we've found here" accent />}
           <Stat value={stats.acts} label="Different acts listed" />
           {stats.tracked >= 3 && stats.free_share !== null && <Stat value={`${stats.free_share}%`} label="Free entry" />}
           {stats.usual_start && <Stat value={clock(stats.usual_start)} label="Usual start time" />}
         </div>
         <p className="src">Worked out from {stats.tracked} gigs we&apos;ve found here.</p>
       </section>
+      )}
 
       <div className="grid-2">
         <section aria-labelledby="on" className="card stack">
@@ -101,7 +108,20 @@ export default async function VenuePage({ params }: Props) {
             <h2 id="on" className="h2">What&apos;s on</h2>
             <p className="src">From the sources below, checked weekly</p>
           </div>
-          <GigsByDay gigs={gigs} hideVenue empty="Nothing listed yet. We check every week." />
+          {gigs.length ? <GigsByDay gigs={gigs} hideVenue /> : (
+            <p className="src">
+              Nothing posted for the coming weeks yet.{" "}
+              {ownPage
+                ? <>{venue.name.split(" (")[0]} puts its program on <a href={ownPage.url} rel="nofollow noopener">{hostOf(ownPage.url)}</a>; new dates show up here after our weekly check.</>
+                : "New dates show up here after our weekly check."}
+            </p>
+          )}
+          {recent.length > 0 && (
+            <div className="stack" style={{ gap: 4, marginTop: 12 }}>
+              <h3 className="h3">Recently</h3>
+              <GigListFlat gigs={recent} hideVenue />
+            </div>
+          )}
         </section>
         <div className="stack" style={{ gap: 24 }}>
           {stats.nights.length > 0 && (

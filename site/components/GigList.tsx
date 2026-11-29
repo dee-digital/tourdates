@@ -2,7 +2,7 @@ import Link from "next/link";
 import { genre } from "@/lib/genres";
 import AddToCalendar from "./AddToCalendar";
 import type { Gig } from "@/lib/queries";
-import { longDate, shortDate, timeRange } from "@/lib/format";
+import { longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
 import { headline, shortBlurb, shortEntry } from "@/lib/gigview";
 
 /** One gig: who's playing first, then what kind of act, then where. Real links throughout for crawlers. */
@@ -40,7 +40,7 @@ export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean
       </span>
       <span className="entry">
         {entry && <span className="price">{entry}</span>}
-        {g.event_date && g.status === "scheduled" && <AddToCalendar g={g} compact />}
+        {g.event_date && g.event_date >= todaySydney() && g.status === "scheduled" && <AddToCalendar g={g} compact />}
       </span>
     </li>
   );
