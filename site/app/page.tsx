@@ -23,7 +23,7 @@ export default async function Home() {
       <section className="hero">
         <div className="copy">
           <p className="kicker accent">{REGION_NAME}, Sydney</p>
-          <h1 className="display">Every gig on the beaches.</h1>
+          <h1 className="display">Every gig on <b>the beaches</b>.</h1>
           <p className="lede">
             Pubs, breweries, RSLs and clubs from Manly to Avalon. We read every venue&apos;s own listings,
             ticketing pages and Instagram every week, so the small free gigs are here as well as the big shows.

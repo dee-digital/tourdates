@@ -51,13 +51,17 @@ export function Footer() {
     <footer className="site-footer">
       <div className="wrap">
         <p style={{ margin: 0 }}>
-          <b style={{ color: "#141414" }}>tourdates.info</b> lists live music on Sydney&apos;s Northern Beaches,
+          <b>tourdates.info</b> lists live music on Sydney&apos;s Northern Beaches,
           compiled every week from venue websites, ticketing pages and official Instagram accounts.
           Every listing links to where we found it.
         </p>
         <p style={{ margin: 0 }}>
           <Link href="/about">How the listings work</Link> · <Link href="/llms.txt">llms.txt</Link> ·{" "}
           <Link href="/sitemap.xml">Sitemap</Link>
+        </p>
+        <p className="ack" style={{ margin: 0 }}>
+          We acknowledge the Traditional Custodians of the land and waters of the
+          Northern Beaches, and pay our respects to Elders past and present.
         </p>
       </div>
     </footer>
