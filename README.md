@@ -1,6 +1,6 @@
 # tourdates.info
 
-Every gig on Sydney's Northern Beaches, compiled automatically each day from venue
+Every gig on Sydney's Northern Beaches, compiled automatically every week from venue
 websites, ticketing pages and official Instagram accounts. No human review: confidence
 rules decide what gets published.
 
@@ -8,7 +8,7 @@ rules decide what gets published.
 db/          schema.sql + the Northern Beaches research (40 venues, 98 performances)
 pipeline/    Python crawler: fetch → extract → check → score → store → enrich → revalidate
 site/        Next.js 16 site: gig, artist, venue and suburb pages, JSON-LD, sitemap, llms.txt
-.github/     the daily scheduled run
+.github/     the weekly scheduled run
 ```
 
 ## Run it locally
@@ -51,10 +51,10 @@ Add `TEST_DATABASE_URL=postgresql://…` to also run the database lifecycle test
 | No named act ("Evergreen Xmas bands") | −0.20 |
 
 **0.75 or more: published. 0.5 to 0.75: shown as "details to be confirmed". Below 0.5: held** and rechecked
-at the next crawl. A gig missing from a healthy source on two runs in a row is marked removed (never deleted).
+at the next crawl. A gig missing from a healthy source on two weekly runs in a row is marked removed (never deleted).
 A source that suddenly returns nothing is marked degraded, so nothing gets removed because a page broke.
 After 3 failures it's broken, and the AI looks for the new gig page on the venue's homepage. Visitors'
-"something wrong?" reports make the gig's sources due for a recheck straight away.
+"something wrong?" reports make the gig's sources due for a recheck at the next crawl.
 
 Artists are matched by Instagram handle, then normalised name ("The Q.C. Collective" = "QC Collective"),
 then a strict fuzzy match. Anything uncertain becomes a separate artist: two pages for one band is
@@ -64,13 +64,13 @@ better than one page for two bands.
 
 | What | Needed for | Notes |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Reading pages with no structured data, poster images, Instagram posts; the second check | Haiku extracts, Sonnet checks. Pages that haven't changed since yesterday are skipped. |
+| `ANTHROPIC_API_KEY` | Reading pages with no structured data, poster images, Instagram posts; the second check | Haiku 5.5 does both (about US$0.005 a page). Pages whose visible content hasn't changed are skipped. Roughly US$0.10–0.50 a month for the Northern Beaches. |
 | `IG_USER_ID`, `IG_ACCESS_TOKEN` | Instagram | Needs our own Instagram **business** account linked to a Facebook Page, a Meta app, and **Meta app review**. Business Discovery reads public Business and Creator accounts only, posts but not Stories. Personal accounts are skipped automatically. |
 | `YOUTUBE_API_KEY` | Finding the band's channel and latest videos | YouTube Data API v3 (free quota is plenty for this region). |
 | `SPOTIFY_CLIENT_ID/SECRET` | Spotify artist embed and genres | Client-credentials app at developer.spotify.com. |
 | `REVALIDATE_SECRET` | Pipeline tells the site which pages changed | Same value in the site's and the pipeline's environment. |
 
-GitHub secrets for the daily run: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `IG_USER_ID`, `IG_ACCESS_TOKEN`,
+GitHub secrets for the weekly run: `DATABASE_URL`, `ANTHROPIC_API_KEY`, `IG_USER_ID`, `IG_ACCESS_TOKEN`,
 `YOUTUBE_API_KEY`, `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, `REVALIDATE_SECRET`.
 
 ## Band websites, photos and videos
@@ -96,7 +96,7 @@ have a distinctive name; Spotify is skipped if more than one artist has that nam
 - **Database:** any hosted Postgres (Neon, Supabase, RDS). Run `tourdates migrate` and `tourdates seed` once.
 - **Site:** Vercel (zero config) or the `site/Dockerfile` anywhere Node runs. Set `DATABASE_URL`, `SITE_URL`,
   `REVALIDATE_SECRET` (and `DATABASE_SSL=true` for hosted Postgres).
-- **Pipeline:** the GitHub Actions workflow runs daily at 6:17am Sydney time. Run it by hand from the
+- **Pipeline:** the GitHub Actions workflow runs every Thursday at 6:17am Sydney time. Run it by hand from the
   Actions tab, optionally for one venue.
 
 ## Not built yet

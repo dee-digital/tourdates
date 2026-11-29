@@ -26,7 +26,7 @@ export default async function Home() {
           <h1 className="display">Every gig on the beaches.</h1>
           <p className="lede">
             Pubs, breweries, RSLs and clubs from Manly to Avalon. We read every venue&apos;s own listings,
-            ticketing pages and Instagram each day, so the small free gigs are here as well as the big shows.
+            ticketing pages and Instagram every week, so the small free gigs are here as well as the big shows.
           </p>
           <div className="actions">
             <Link className="btn" href="/gigs">All upcoming gigs</Link>
@@ -51,7 +51,7 @@ export default async function Home() {
             <Stat value={t.gigs} label="Upcoming gigs listed" accent />
             <Stat value={t.venues} label="Venues with gigs coming up" />
             <Stat value={t.acts} label="Acts playing" />
-            <Stat value={t.sources} label="Sources checked daily" />
+            <Stat value={t.sources} label="Sources checked weekly" />
           </div>
         </section>
       )}

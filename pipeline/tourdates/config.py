@@ -17,7 +17,7 @@ class Settings:
     database_url: str = _env("DATABASE_URL", "postgresql://tourdates:tourdates@localhost:5432/tourdates")
     anthropic_api_key: str | None = _env("ANTHROPIC_API_KEY")
     extract_model: str = _env("EXTRACT_MODEL", "claude-haiku-5-5")       # cheap, handles images
-    verify_model: str = _env("VERIFY_MODEL", "claude-sonnet-5-5")        # second opinion
+    verify_model: str = _env("VERIFY_MODEL", "claude-haiku-5-5")         # second opinion (independent call)
     user_agent: str = _env("CRAWLER_USER_AGENT",
                            "tourdatesbot/0.1 (+https://tourdates.info/about-our-crawler)")
     request_delay_s: float = float(_env("CRAWL_DELAY_SECONDS", "3"))

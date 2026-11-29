@@ -52,7 +52,7 @@ export function Footer() {
       <div className="wrap">
         <p style={{ margin: 0 }}>
           <b style={{ color: "#141414" }}>tourdates.info</b> lists live music on Sydney&apos;s Northern Beaches,
-          compiled every day from venue websites, ticketing pages and official Instagram accounts.
+          compiled every week from venue websites, ticketing pages and official Instagram accounts.
           Every listing links to where we found it.
         </p>
         <p style={{ margin: 0 }}>

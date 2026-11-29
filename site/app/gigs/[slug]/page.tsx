@@ -64,7 +64,7 @@ export default async function GigPage({ params }: Props) {
       )}
       {g.status === "cancelled" && <p className="notice gone">This gig has been cancelled.</p>}
       {g.publish_state === "tbc" && g.status === "scheduled" && (
-        <p className="notice">Details to be confirmed: we found this gig in one place and couldn&apos;t double-check it yet. We check again every day.</p>
+        <p className="notice">Details to be confirmed: we found this gig in one place and couldn&apos;t double-check it yet. We check again every week.</p>
       )}
       {past && g.status === "scheduled" && <p className="notice">This gig has already happened.</p>}
 
@@ -127,7 +127,7 @@ export default async function GigPage({ params }: Props) {
               <label className="sr" htmlFor="msg">What&apos;s wrong?</label>
               <textarea id="msg" name="message" maxLength={500} placeholder="e.g. it's been cancelled, or the time is wrong" />
               <button className="btn dark" type="submit">Send</button>
-              <p className="src">We recheck the venue&apos;s listing straight away.</p>
+              <p className="src">We recheck the venue&apos;s listing at the next weekly check.</p>
             </form>
           </details>
         </section>

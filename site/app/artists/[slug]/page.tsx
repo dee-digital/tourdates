@@ -90,7 +90,7 @@ export default async function ArtistPage({ params }: Props) {
           </Link>
         ) : (
           <div className="next-card"><span className="kicker">Next gig</span><span className="big">None listed</span>
-            <span className="muted">We check venue listings every day and will add the next one when it appears.</span></div>
+            <span className="muted">We check venue listings every week and will add the next one when it appears.</span></div>
         )}
       </section>
 
@@ -113,7 +113,7 @@ export default async function ArtistPage({ params }: Props) {
         <section aria-labelledby="dates" className="card stack">
           <div className="stack" style={{ gap: 4 }}>
             <h2 id="dates" className="h2">Tour dates</h2>
-            <p className="src">From venue websites, ticketing pages and Instagram, checked daily</p>
+            <p className="src">From venue websites, ticketing pages and Instagram, checked weekly</p>
           </div>
           {upcoming.length ? <GigListFlat gigs={upcoming} /> : <p className="src">No upcoming gigs listed.</p>}
           {past.length > 0 && (

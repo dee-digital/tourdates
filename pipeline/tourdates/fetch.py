@@ -28,6 +28,19 @@ class BlockedByRobots(Exception):
     pass
 
 
+def content_fingerprint(html: str) -> str:
+    """Hash what a visitor sees (text and image addresses), not the raw HTML, so hidden
+    tokens and tracking code that change on every load don't count as a change."""
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["script", "style", "noscript", "svg", "meta", "link"]):
+        tag.decompose()
+    text = " ".join(soup.get_text(" ").split())
+    imgs = " ".join(sorted(i.get("src", "") for i in soup.find_all("img")))
+    return hashlib.sha256(f"{text}|{imgs}".encode()).hexdigest()
+
+
 def _allowed(url: str) -> bool:
     parts = urlparse(url)
     base = f"{parts.scheme}://{parts.netloc}"
@@ -59,7 +72,7 @@ def fetch_http(url: str) -> Page:
     resp = httpx.get(url, timeout=30, follow_redirects=True,
                      headers={"User-Agent": settings.user_agent, "Accept-Language": "en-AU"})
     html = resp.text
-    return Page(str(resp.url), resp.status_code, html, hashlib.sha256(html.encode()).hexdigest())
+    return Page(str(resp.url), resp.status_code, html, content_fingerprint(html))
 
 
 def fetch_browser(url: str, wait_ms: int = 4000) -> Page:
@@ -77,7 +90,7 @@ def fetch_browser(url: str, wait_ms: int = 4000) -> Page:
         html = page.content()
         status = resp.status if resp else 0
         browser.close()
-    return Page(url, status, html, hashlib.sha256(html.encode()).hexdigest())
+    return Page(url, status, html, content_fingerprint(html))
 
 
 def fetch(url: str, method: str = "http") -> Page:

@@ -10,7 +10,7 @@ export async function GET() {
     "# tourdates.info",
     "",
     `> Live music listings for Sydney's ${REGION_NAME}: every upcoming gig at pubs, breweries, RSLs and clubs, ` +
-      "compiled automatically each day from venue websites, ticketing pages and official Instagram accounts. " +
+      "compiled automatically every week from venue websites, ticketing pages and official Instagram accounts. " +
       "Each gig page links to its sources and shows when it was last checked.",
     "",
     t ? `Currently listing ${t.gigs} upcoming gigs at ${t.venues} venues by ${t.acts} acts. Last checked ${t.last_checked ? longDate(t.last_checked) : "recently"}.` : "",

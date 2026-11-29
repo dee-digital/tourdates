@@ -1,4 +1,4 @@
-"""The daily run. Every source is crawled, checked and written without a human:
+"""The weekly run. Every source is crawled, checked and written without a human:
 
   fetch -> extract (JSON-LD, else AI with poster images) -> second AI check
   -> clean dates/times -> stale-page check -> confidence -> store

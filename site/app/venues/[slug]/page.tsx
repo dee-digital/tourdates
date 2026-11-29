@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${venue.name} gigs and live music, ${venue.suburb}`,
     description: `What's on at ${venue.name}, ${venue.suburb}: ${stats.next30} gig${stats.next30 === 1 ? "" : "s"} in the next 30 days` +
-      `${stats.free_share !== null ? `, ${stats.free_share}% free entry` : ""}. Times, lineups and entry, checked daily.`,
+      `${stats.free_share !== null ? `, ${stats.free_share}% free entry` : ""}. Times, lineups and entry, checked weekly.`,
     alternates: { canonical: `/venues/${venue.slug}` },
   };
 }
@@ -93,9 +93,9 @@ export default async function VenuePage({ params }: Props) {
         <section aria-labelledby="on" className="card stack">
           <div className="stack" style={{ gap: 4 }}>
             <h2 id="on" className="h2">What&apos;s on</h2>
-            <p className="src">From the sources below, checked daily</p>
+            <p className="src">From the sources below, checked weekly</p>
           </div>
-          <GigsByDay gigs={gigs} hideVenue empty="Nothing listed yet. We check every day." />
+          <GigsByDay gigs={gigs} hideVenue empty="Nothing listed yet. We check every week." />
         </section>
         <div className="stack" style={{ gap: 24 }}>
           {stats.nights.length > 0 && (

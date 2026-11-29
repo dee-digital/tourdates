@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | tourdates.info",
   },
   description:
-    "Every gig on Sydney's Northern Beaches in one place: pubs, breweries, RSLs and clubs from Manly to Avalon, checked daily against the venues' own listings.",
+    "Every gig on Sydney's Northern Beaches in one place: pubs, breweries, RSLs and clubs from Manly to Avalon, checked weekly against the venues' own listings.",
   alternates: { canonical: "/" },
   openGraph: { siteName: "tourdates.info", locale: "en_AU", type: "website" },
   robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
