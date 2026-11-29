@@ -15,7 +15,7 @@ import httpx
 from bs4 import BeautifulSoup
 from rapidfuzz import fuzz
 
-from . import store
+from . import genres, store
 from .config import settings
 from .extract.jsonld import extract_jsonld
 from .fetch import BlockedByRobots, fetch
@@ -264,5 +264,6 @@ def run(conn, *, only: str | None = None, use_ai: bool = True, enrich: bool = Tr
     store.update_venue_statuses(conn)
     if enrich:
         summary["enriched"] = enrich_due_artists(conn)
+    summary["genres"] = genres.assign(conn)
     summary["revalidated"] = flush_revalidation(conn)
     return summary

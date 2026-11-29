@@ -40,8 +40,9 @@ arts = c.execute("""SELECT DISTINCT a.* FROM artists a JOIN event_artists ea ON 
                     WHERE ea.event_id = ANY(%s)""", (eids,)).fetchall()
 new_a = [a for a in arts if a["slug"] not in ka]
 if new_a:
-    out.append("INSERT INTO artists (slug,name,name_key,instagram,bio) VALUES " + ",".join(
-        f"({q(a['slug'])},{q(a['name'])},{q(a['name_key'])},{q(a['instagram'])},{q(a['bio'])})" for a in new_a)
+    out.append("INSERT INTO artists (slug,name,name_key,instagram,bio,genre_keys) VALUES " + ",".join(
+        f"({q(a['slug'])},{q(a['name'])},{q(a['name_key'])},{q(a['instagram'])},{q(a['bio'])},"
+        f"{q('{' + ','.join(a['genre_keys'] or []) + '}')}::text[])" for a in new_a)
         + " ON CONFLICT DO NOTHING")
 if ev:
     vals = []
@@ -65,6 +66,11 @@ if ev:
                + ",".join(f"({q(r['es'])},{q(r['kind'])},{q(r['url'])},{q(r['verified'])})" for r in si)
                + ") AS x(es,k,u,v) JOIN events e ON e.slug=x.es JOIN sources s ON s.kind=x.k AND s.url=x.u")
     out.append("UPDATE venues SET last_gig_seen_at = now() WHERE slug IN (" + ",".join(sorted({q(e['vslug']) for e in ev})) + ")")
+all_genres = c.execute("SELECT slug, genre_keys FROM artists WHERE genre_keys <> '{}' ORDER BY slug").fetchall()
+if all_genres:
+    out.append("UPDATE artists a SET genre_keys = v.k::text[] FROM (VALUES " + ",".join(
+        f"({q(r['slug'])},{q('{' + ','.join(r['genre_keys']) + '}')})" for r in all_genres)
+        + ") AS v(slug, k) WHERE a.slug = v.slug AND a.genre_keys IS DISTINCT FROM v.k::text[]")
 json.dump(out, open("/tmp/delta.json", "w"))
 print(len(new_v), "venues,", len(new_a), "artists,", len(ev), "events,", sum(len(s) for s in out), "chars")
 for e in ev: print(" ", e["slug"], e["publish_state"], e["confidence"])

@@ -29,7 +29,8 @@ export function Header() {
           <Link href="/gigs">Gigs</Link>
           <Link href="/venues">Venues</Link>
           <Link href="/artists">Artists</Link>
-          <Link href="/areas/northern-beaches">{REGION_NAME}</Link>
+          <Link href="/genres">Genres</Link>
+          <Link href="/areas/northern-beaches"><span className="long">{REGION_NAME}</span><span className="short" aria-hidden="true">Area</span></Link>
         </nav>
       </div>
     </header>

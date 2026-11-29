@@ -197,3 +197,17 @@ def test_source_kinds():
     assert source_kind("https://deewhyrsl.com.au/whats-on/") == "venue_page"
     assert source_kind("https://www.trybooking.com/eventlist/futureproof") == "ticketing"
     assert source_kind("https://songkick.com/venues/119219-avalon-beach-rsl-club") == "aggregator"
+
+
+def test_genre_keywords():
+    from tourdates.genres import keys_from_text, load_researched, GENRES
+    assert keys_from_text("Northern Beaches band playing cool jazz and bossa nova") == ["jazz"]
+    assert keys_from_text("Funk and soul covers band with brass") == ["covers", "soul"]
+    assert keys_from_text("Blues and vintage rock 'n' roll") == ["blues"]
+    assert keys_from_text("Sydney femme-punk outfit") == ["rock"]
+    assert keys_from_text("Six hours of house music") == ["electronic"]
+    assert keys_from_text("Neil Diamond tribute show") == ["covers"]
+    assert keys_from_text("") == []
+    researched = load_researched()
+    assert len(researched) >= 109
+    assert all(keys and set(keys) <= set(GENRES) for keys in researched.values())

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Gig } from "@/lib/queries";
 import { AREAS, type AreaKey, areaOf, headline, isOnNow, isOver } from "@/lib/gigview";
 import { longDate, timeRange } from "@/lib/format";
+import { GENRES, type GenreKey, genre as genreOf, isGenreKey } from "@/lib/genres";
 import { GigRow, groupByDay } from "./GigList";
 
 type When = "tonight" | "tomorrow" | "weekend" | "week" | "all";
@@ -68,6 +69,7 @@ export default function GigBrowser({
   const [when, setWhen] = useState<When>(initialWhen);
   const [area, setArea] = useState<AreaKey | null>(null);
   const [free, setFree] = useState(false);
+  const [genre, setGenre] = useState<GenreKey | null>(null);
   const [now, setNow] = useState<{ today: string; minutes: number } | null>(null);
 
   // After the first render (which matches the server), apply the link's filters and the real time.
@@ -78,6 +80,8 @@ export default function GigBrowser({
     const a = p.get("area") as AreaKey | null;
     if (a && AREAS.some((x) => x.key === a)) setArea(a);
     if (p.get("free") === "1") setFree(true);
+    const g = p.get("genre");
+    if (isGenreKey(g)) setGenre(g);
     setNow(sydneyNow());
     const t = setInterval(() => setNow(sydneyNow()), 60_000);
     return () => clearInterval(t);
@@ -89,15 +93,31 @@ export default function GigBrowser({
     if (when !== initialWhen) p.set("when", when);
     if (area) p.set("area", area);
     if (free) p.set("free", "1");
+    if (genre) p.set("genre", genre);
     const qs = p.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [when, area, free, now, initialWhen]);
+  }, [when, area, free, genre, now, initialWhen]);
 
   const today = now?.today ?? serverToday;
-  const base = useMemo(
+  // Everything but the genre, so each genre chip can show how many gigs it would leave.
+  const unGenred = useMemo(
     () => gigs.filter((g) => (!area || areaOf(g.suburb) === area) && (!free || g.is_free)),
     [gigs, area, free],
   );
+  const base = useMemo(
+    () => (genre ? unGenred.filter((g) => g.genres?.includes(genre)) : unGenred),
+    [unGenred, genre],
+  );
+  const genreCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const g of unGenred) {
+      if (!inWhen(g, when, today) || (now && g.event_date === today && isOver(g, now.minutes))) continue;
+      for (const k of g.genres ?? []) counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    return counts;
+  }, [unGenred, when, today, now]);
+  // Only genres that have gigs somewhere on the page; zero-count ones stay but go quiet.
+  const genreChips = GENRES.filter((x) => gigs.some((g) => g.genres?.includes(x.key)));
   const listed = useMemo(
     () => base.filter((g) => inWhen(g, when, today) && !(now && g.event_date === today && isOver(g, now.minutes))),
     [base, when, today, now],
@@ -135,6 +155,23 @@ export default function GigBrowser({
           <button type="button" className="fchip soft" aria-pressed={free} onClick={() => setFree(!free)}>Free entry</button>
         </div>
       </div>
+      {genreChips.length > 1 && (
+          <div className="chip-row genres" role="group" aria-label="Genre">
+            <button type="button" className="fchip soft" aria-pressed={genre === null} onClick={() => setGenre(null)}>
+              Any genre
+            </button>
+            {genreChips.map((x) => {
+              const n = genreCounts.get(x.key) ?? 0;
+              return (
+                <button key={x.key} type="button" className={`fchip soft${n === 0 ? " none" : ""}`}
+                  aria-pressed={genre === x.key} title={`${x.label}: ${x.about}`}
+                  onClick={() => setGenre(genre === x.key ? null : x.key)}>
+                  {x.short}<small>{n}</small>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
       {panelShown && (
         <section className="tonight" aria-labelledby="tonight-h">
@@ -159,6 +196,7 @@ export default function GigBrowser({
       <p className="count" aria-live="polite">
         {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
         {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
+        {genre ? `, ${genreOf(genre)!.label.toLowerCase()}` : ""}
         {area ? ` in ${AREAS.find((a) => a.key === area)!.label}` : ""}{free ? ", free entry" : ""}
       </p>
 
@@ -174,13 +212,14 @@ export default function GigBrowser({
       ) : panelShown ? null : (
         <div className="empty">
           <p>
-            Nothing listed {when === "all" ? "" : label}{area ? " in that area" : ""}{free ? " with free entry" : ""} yet.
+            Nothing{genre ? ` in ${genreOf(genre)!.label.toLowerCase()}` : ""} listed {when === "all" ? "" : label}{area ? " in that area" : ""}{free ? " with free entry" : ""} yet.
             {when === "tomorrow" || when === "tonight" ? " Early in the week is quiet on the beaches; most gigs are Wednesday to Sunday." : ""}
           </p>
           <div className="chip-row">
             {when !== "week" && when !== "all" && <button type="button" className="fchip" onClick={() => setWhen("week")}>Show the next 7 days</button>}
             {area && <button type="button" className="fchip" onClick={() => setArea(null)}>All areas</button>}
             {free && <button type="button" className="fchip" onClick={() => setFree(false)}>Include paid gigs</button>}
+            {genre && <button type="button" className="fchip" onClick={() => setGenre(null)}>Any genre</button>}
           </div>
         </div>
       )}

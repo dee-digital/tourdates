@@ -37,6 +37,12 @@ img, iframe { max-width: 100%; }
 .nav { display: flex; gap: 24px; flex-wrap: wrap; font-size: 15px; font-weight: 700; }
 .nav a { color: var(--ink); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
 .nav a:hover { border-bottom-color: var(--sun); color: var(--ink); }
+.nav .short { display: none; }
+@media (max-width: 720px) {
+  .nav { gap: 18px; flex-wrap: nowrap; }
+  .nav .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .nav .short { display: inline; }
+}
 .freshness { background: var(--sand); color: var(--muted); font-size: 13px; text-align: center; padding: 7px 16px; border-bottom: 1px solid var(--line-soft); }
 
 main.wrap { padding-top: 36px; padding-bottom: 72px; display: flex; flex-direction: column; gap: 44px; }
@@ -152,6 +158,14 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .fchip[aria-pressed="true"] { background: var(--ink); color: var(--white); }
 .fchip.soft { border-color: var(--line); font-weight: 600; }
 .fchip.soft[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: var(--ink); }
+.fchip small { font-size: 12px; font-weight: 600; margin-left: 6px; opacity: .6; }
+.fchip.none { color: var(--muted); }
+.chip-row.genres { margin: 14px 0 4px; }
+.chip-row.genres .fchip { flex: none; padding: 6px 12px; }
+@media (max-width: 720px) {
+  .chip-row.genres { -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+}
+.gig-row .genre { color: var(--muted); }
 .count { margin: 0; font-size: 14px; color: var(--muted); }
 .browser { display: flex; flex-direction: column; gap: 20px; }
 .empty { border: 1px dashed var(--line); padding: 24px; display: flex; flex-direction: column; gap: 12px; }
@@ -207,3 +221,13 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
   .home .lede { font-size: 16px; }
   .tonight ul { grid-template-columns: 1fr; }
 }
+
+/* Genre index */
+.genre-list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.genre-list a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px; border: 1px solid var(--line);
+  background: var(--white); text-decoration: none; color: var(--ink); }
+.genre-list a:hover { border-color: var(--ink); }
+.genre-list b { font-size: 19px; }
+.genre-list span { color: var(--muted); font-size: 15px; }
+.genre-list small { margin-top: auto; font-weight: 700; color: var(--sea); }

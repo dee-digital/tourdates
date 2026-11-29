@@ -2,13 +2,14 @@ import Link from "next/link";
 import { JsonLd } from "@/components/Chrome";
 import GigBrowser from "@/components/GigBrowser";
 import { itemListLd } from "@/lib/jsonld";
-import { listAreas, listVenues, upcomingGigs } from "@/lib/queries";
+import { genreCounts, listAreas, listVenues, upcomingGigs } from "@/lib/queries";
+import { GENRES } from "@/lib/genres";
 import { REGION_NAME, todaySydney } from "@/lib/format";
 
 export const revalidate = 3600;
 
 export default async function Home() {
-  const [gigs, venues, areas] = await Promise.all([upcomingGigs({ days: 120 }), listVenues(), listAreas()]);
+  const [gigs, venues, areas, genres] = await Promise.all([upcomingGigs({ days: 120 }), listVenues(), listAreas(), genreCounts()]);
   const today = todaySydney();
   const week = gigs.filter((g) => g.event_date && g.event_date <= addDays(today, 6));
 
@@ -34,6 +35,15 @@ export default async function Home() {
             ))}
           </div>
           <Link href="/venues" className="more">All {venues.length} venues</Link>
+        </section>
+        <section aria-labelledby="genres" className="card stack">
+          <h2 id="genres" className="h2">By genre</h2>
+          <div className="chips">
+            {GENRES.filter((g) => (genres[g.key] ?? 0) > 0).map((g) => (
+              <Link key={g.key} className="chip" href={`/genres/${g.slug}`}>{g.label}<small>{genres[g.key]}</small></Link>
+            ))}
+          </div>
+          <Link href="/genres" className="more">All genres</Link>
         </section>
         <section aria-labelledby="areas" className="card stack">
           <h2 id="areas" className="h2">By suburb</h2>

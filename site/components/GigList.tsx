@@ -1,9 +1,14 @@
 import Link from "next/link";
+import { genre } from "@/lib/genres";
 import type { Gig } from "@/lib/queries";
 import { longDate, shortDate, timeRange } from "@/lib/format";
 import { headline, shortBlurb, shortEntry } from "@/lib/gigview";
 
 /** One gig: who's playing first, then what kind of act, then where. Real links throughout for crawlers. */
+function genreLine(keys: string[]): string {
+  return keys.slice(0, 2).map((k) => genre(k)?.short).filter(Boolean).join(", ");
+}
+
 export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean; showDate?: boolean }) {
   const { main, sub } = headline(g);
   const blurb = shortBlurb(g.blurb);
@@ -23,6 +28,7 @@ export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean
             <Link href={`/venues/${g.venue_slug}`}>{g.venue_name.split(" (")[0]}</Link>
             <b>{g.suburb}</b>
             {showDate && time ? <span> · {time}</span> : null}
+            {g.genres?.length ? <span className="genre"> · {genreLine(g.genres)}</span> : null}
           </span>
         )}
         {g.publish_state === "tbc" && (

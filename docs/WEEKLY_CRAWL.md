@@ -26,11 +26,17 @@ The database is the source of truth for the site; the CSVs in `db/seed/` are the
    date, venue and `event`; ISO dates; `source` = the page it came from). Never guess a year or fix a weekday:
    if the weekday doesn't match the date, leave `date` blank and explain in `about`. Add new venues to
    `venues.csv` (`fetch_method=instagram` when there's no web listing). Don't edit rows for past dates.
+   **Genres:** every new act needs a line in `db/seed/artist_genres.csv` (`artist,genres,basis`). Use the venue's
+   blurb first, then a quick web search for the act; pick one or two keys from `pipeline/tourdates/genres.py`
+   (`rock|indie|covers|folk|blues|soul|jazz|country|electronic|hiphop|reggae|choir|shows`, `|`-separated) and
+   set `basis` to `listing`, `web`, `known`, `venue` or `bill` (a guess from the rest of the bill). If you can't
+   tell, leave it out: `tourdates seed` falls back to keywords, then the bill, then the venue's usual genre.
+   Fix any earlier guess that this week's research proves wrong.
 4. **Load into Neon.**
    - Re-create the local DB and `tourdates seed` again.
    - Query Neon for existing slugs (SQL in the docstring of `tools/neon_delta.py`), save as JSON,
      run `python3 tools/neon_delta.py slugs.json`, and execute the statements in `/tmp/delta.json`
-     with `run_sql_transaction`, in order. They only insert what's missing.
+     with `run_sql_transaction`, in order. They only insert what's missing (plus a genre resync for artists).
    - Gigs that have **disappeared**: for each upcoming Neon gig whose source page you read successfully this week
      and that no longer lists it, `UPDATE events SET missing_streak = missing_streak + 1 WHERE slug = …`;
      when `missing_streak` reaches 2, also set `status='removed', publish_state='held'`. Gigs still listed:

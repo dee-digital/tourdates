@@ -1,5 +1,6 @@
 import type { Artist, Gig, Media, Venue } from "./queries";
 import { SITE_URL, isoDateTime } from "./format";
+import { genre } from "./genres";
 
 type Json = Record<string, unknown>;
 
@@ -84,6 +85,11 @@ function nextDay(iso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+function genreNames(a: Artist): string[] {
+  const ours = (a.genre_keys ?? []).map((k) => genre(k)?.label).filter((x): x is string => Boolean(x));
+  return [...new Set([...ours, ...(a.genres ?? []).slice(0, 3)])];
+}
+
 export function artistLd(a: Artist, upcoming: Gig[], media: Media[]): Json {
   const sameAs = artistSameAs(a);
   const videos = media.filter((m) => m.kind === "youtube_video").slice(0, 3);
@@ -94,7 +100,7 @@ export function artistLd(a: Artist, upcoming: Gig[], media: Media[]): Json {
     name: a.name,
     url: `${SITE_URL}/artists/${a.slug}`,
     ...(a.bio ? { description: a.bio } : {}),
-    ...(a.genres?.length ? { genre: a.genres } : {}),
+    ...(genreNames(a).length ? { genre: genreNames(a) } : {}),
     ...(a.hometown ? { foundingLocation: { "@type": "Place", name: a.hometown } } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     ...(videos.length ? {

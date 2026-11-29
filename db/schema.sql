@@ -69,6 +69,10 @@ CREATE TABLE IF NOT EXISTS artists (
   created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Our fixed genre keys for the site filter (see pipeline/tourdates/genres.py);
+-- `genres` above keeps the raw labels from Spotify.
+ALTER TABLE artists ADD COLUMN IF NOT EXISTS genre_keys TEXT[] NOT NULL DEFAULT '{}';
+CREATE INDEX IF NOT EXISTS artists_genre_keys ON artists USING gin (genre_keys);
 CREATE INDEX IF NOT EXISTS artists_name_key_trgm ON artists USING gin (name_key gin_trgm_ops);
 
 CREATE TABLE IF NOT EXISTS artist_aliases (

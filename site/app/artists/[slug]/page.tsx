@@ -6,6 +6,7 @@ import { GigListFlat } from "@/components/GigList";
 import { InstagramPost, SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import { artistLd, breadcrumbLd } from "@/lib/jsonld";
 import { getArtist, listArtists, pastGigs, upcomingGigs } from "@/lib/queries";
+import { genre } from "@/lib/genres";
 import { REGION_NAME, clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
 
 export const revalidate = 3600;
@@ -60,7 +61,10 @@ export default async function ArtistPage({ params }: Props) {
       <section className="hero">
         <div className="copy">
           <p className="kicker accent">
-            {artist.genres?.length ? `${artist.genres.slice(0, 2).join(", ")} · ` : ""}Plays the {REGION_NAME}
+            {(artist.genre_keys ?? []).map((k) => genre(k)).filter((g) => g !== undefined).map((g) => (
+              <span key={g.key}><Link href={`/genres/${g.slug}`}>{g.label}</Link> · </span>
+            ))}
+            Plays the {REGION_NAME}
           </p>
           <h1 className="display">{artist.name}</h1>
           {artist.bio && <p className="lede">{artist.bio}</p>}

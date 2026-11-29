@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
-from . import store
+from . import genres, store
 from .config import db_dir
 from .models import RawGig
 from .normalise import slugify
@@ -134,5 +134,6 @@ def seed(conn, today: date) -> dict:
     seed_dir = db_dir() / "seed"
     venues = load_venues(conn, seed_dir / "venues.csv")
     n = load_gigs(conn, seed_dir / "gigs.csv", venues, today)
-    return {"venues": len(venues), "events": n,
+    decided = genres.assign(conn)
+    return {"venues": len(venues), "events": n, "genres": decided,
             "artists": conn.execute("SELECT count(*) AS n FROM artists").fetchone()["n"]}

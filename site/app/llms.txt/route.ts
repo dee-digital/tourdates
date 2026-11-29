@@ -1,3 +1,4 @@
+import { GENRES } from "@/lib/genres";
 import { listAreas, listVenues, totals, upcomingGigs } from "@/lib/queries";
 import { REGION_NAME, SITE_URL, entryLabel, longDate, timeRange } from "@/lib/format";
 
@@ -21,6 +22,7 @@ export async function GET() {
     `- [Venues](${SITE_URL}/venues): every live music venue and what's on`,
     `- [Artists](${SITE_URL}/artists): acts with upcoming gigs, their tour dates, websites and official channels`,
     `- [${REGION_NAME}](${SITE_URL}/areas/northern-beaches): gigs across the region`,
+    `- [Genres](${SITE_URL}/genres): gigs by genre (${GENRES.map((g) => g.label).join(", ")})`,
     `- [How the listings work](${SITE_URL}/about)`,
     "",
     "## Suburbs",

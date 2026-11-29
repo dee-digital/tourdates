@@ -28,6 +28,8 @@ export type Gig = {
   blurb: string | null;
   source_count: number;
   artists: ArtistRef[];
+  /** Genre keys of everyone on the bill, headliner's first. */
+  genres: string[];
 };
 
 const GIG_SELECT = `
@@ -40,11 +42,16 @@ const GIG_SELECT = `
          (SELECT count(DISTINCT s.source_id)::int FROM sightings s WHERE s.event_id = e.id) AS source_count,
          COALESCE((SELECT json_agg(json_build_object('slug', a.slug, 'name', a.name) ORDER BY ea.billing_order)
                    FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
-                   WHERE ea.event_id = e.id), '[]') AS artists
+                   WHERE ea.event_id = e.id), '[]') AS artists,
+         COALESCE((SELECT array_agg(k ORDER BY first_seen) FROM (
+                     SELECT u.k, min(ea.billing_order * 10 + u.n) AS first_seen
+                     FROM event_artists ea JOIN artists a ON a.id = ea.artist_id,
+                          unnest(a.genre_keys) WITH ORDINALITY AS u(k, n)
+                     WHERE ea.event_id = e.id GROUP BY u.k) g), '{}') AS genres
   FROM events e JOIN venues v ON v.id = e.venue_id`;
 
 export async function upcomingGigs(opts: {
-  venue?: string; artist?: string; suburb?: string; days?: number; limit?: number;
+  venue?: string; artist?: string; suburb?: string; genre?: string; days?: number; limit?: number;
 } = {}): Promise<Gig[]> {
   const where = [VISIBLE, `e.event_date >= ${TODAY}`, "v.status <> 'hidden'"];
   const params: unknown[] = [];
@@ -54,6 +61,11 @@ export async function upcomingGigs(opts: {
     params.push(opts.artist);
     where.push(`e.id IN (SELECT ea.event_id FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
                 WHERE a.slug = $${params.length})`);
+  }
+  if (opts.genre) {
+    params.push(opts.genre);
+    where.push(`e.id IN (SELECT ea.event_id FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
+                WHERE $${params.length} = ANY(a.genre_keys))`);
   }
   if (opts.days) { params.push(opts.days); where.push(`e.event_date < ${TODAY} + $${params.length}::int`); }
   params.push(opts.limit ?? 500);
@@ -114,6 +126,7 @@ export type Artist = {
   bio: string | null;
   hometown: string | null;
   genres: string[];
+  genre_keys: string[];
   updated_at: string;
 };
 
@@ -239,6 +252,30 @@ export async function listVenues(suburb?: string) {
            min(e.event_date) FILTER (WHERE e.event_date >= ${TODAY})::text AS next_date
     FROM venues v LEFT JOIN events e ON e.venue_id = v.id AND ${VISIBLE}
     WHERE ${where} GROUP BY v.slug, v.name, v.suburb ORDER BY upcoming DESC, v.name`, params);
+}
+
+// ---- genres -------------------------------------------------------------------------
+
+/** Upcoming gigs per genre key (a gig counts once per genre on its bill). */
+export async function genreCounts(): Promise<Record<string, number>> {
+  const rows = await query<{ k: string; n: number }>(`
+    SELECT u.k, count(DISTINCT e.id)::int AS n
+    FROM events e JOIN venues v ON v.id = e.venue_id
+    JOIN event_artists ea ON ea.event_id = e.id JOIN artists a ON a.id = ea.artist_id,
+         unnest(a.genre_keys) AS u(k)
+    WHERE ${VISIBLE} AND e.event_date >= ${TODAY} AND v.status <> 'hidden'
+    GROUP BY u.k`);
+  return Object.fromEntries(rows.map((r) => [r.k, r.n]));
+}
+
+/** Artists in a genre, soonest gig first. */
+export async function genreArtists(key: string): Promise<(ArtistRef & { upcoming: number })[]> {
+  return query(`
+    SELECT a.slug, a.name, count(e.id)::int AS upcoming
+    FROM artists a JOIN event_artists ea ON ea.artist_id = a.id
+    JOIN events e ON e.id = ea.event_id AND ${VISIBLE} AND e.event_date >= ${TODAY}
+    WHERE $1 = ANY(a.genre_keys)
+    GROUP BY a.slug, a.name ORDER BY min(e.event_date), a.name LIMIT 60`, [key]);
 }
 
 // ---- areas, totals, search ---------------------------------------------------------
