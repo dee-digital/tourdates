@@ -20,6 +20,8 @@ from .validate import clean, mark_stale_page
 
 TICKETING_HOSTS = ("trybooking.com", "humanitix.com", "moshtix.com", "ticketek.com", "oztix.com",
                    "eventbrite.com", "ticketmaster.com", "untappd.com", "megatix.com")
+AGGREGATOR_HOSTS = ("songkick.com", "bandsintown.com", "pittwateronlinenews.com", "northernbeaches.nsw.gov.au",
+                    "jambase.com", "allevents.in", "whatson.cityofsydney.nsw.gov.au")
 REGION = ("northern-beaches", "Northern Beaches", "Australia/Sydney")
 
 
@@ -29,6 +31,8 @@ def source_kind(url: str) -> str:
         return "instagram"
     if any(h in host for h in TICKETING_HOSTS):
         return "ticketing"
+    if any(h in host for h in AGGREGATOR_HOSTS):
+        return "aggregator"  # listings sites: lower trust, and never the venue's own website
     return "venue_page"
 
 

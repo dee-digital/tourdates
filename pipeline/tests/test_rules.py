@@ -190,3 +190,10 @@ def test_slugs():
     assert slugify("The Q.C. Collective") == "the-qc-collective"
     assert slugify("Bucketty's Brewing Co") == "buckettys-brewing-co"
     assert slugify("Selene & The Strange") == "selene-and-the-strange"
+
+
+def test_source_kinds():
+    from tourdates.seed import source_kind
+    assert source_kind("https://deewhyrsl.com.au/whats-on/") == "venue_page"
+    assert source_kind("https://www.trybooking.com/eventlist/futureproof") == "ticketing"
+    assert source_kind("https://songkick.com/venues/119219-avalon-beach-rsl-club") == "aggregator"
