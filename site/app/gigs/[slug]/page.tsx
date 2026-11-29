@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Crumbs, JsonLd } from "@/components/Chrome";
 import { GigListFlat } from "@/components/GigList";
 import { SpotifyArtist, YouTubeLite } from "@/components/Embeds";
+import GigActions from "@/components/GigActions";
+import { headline, mapsUrl } from "@/lib/gigview";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
 import { getArtist, getGig, upcomingGigs } from "@/lib/queries";
-import { clock, entryLabel, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
+import { SITE_URL, clock, entryLabel, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -64,7 +66,7 @@ export default async function GigPage({ params }: Props) {
       )}
       {g.status === "cancelled" && <p className="notice gone">This gig has been cancelled.</p>}
       {g.publish_state === "tbc" && g.status === "scheduled" && (
-        <p className="notice">Details to be confirmed: we found this gig in one place and couldn&apos;t double-check it yet. We check again every week.</p>
+        <p className="notice">We&apos;ve found this gig on one site so far and couldn&apos;t double-check it yet, so it&apos;s worth confirming with the venue before you go. We check again every week.</p>
       )}
       {past && g.status === "scheduled" && <p className="notice">This gig has already happened.</p>}
 
@@ -83,8 +85,17 @@ export default async function GigPage({ params }: Props) {
           {g.description && <p className="lede">{g.description}</p>}
           <div className="actions">
             {g.ticket_url && <a className="btn" href={g.ticket_url} rel="nofollow noopener">Tickets</a>}
-            {g.sources[0] && <a className="btn ghost" href={g.sources[0].url} rel="nofollow noopener">See the venue&apos;s listing</a>}
+            {g.sources[0] && <a className="btn ghost" href={g.sources[0].url} rel="nofollow noopener">See the original listing</a>}
           </div>
+          {!past && g.status === "scheduled" && (
+            <GigActions
+              url={`${SITE_URL}/gigs/${g.slug}`}
+              title={`${headline(g).main} at ${g.venue_name}`}
+              text={`${headline(g).main} at ${g.venue_name}, ${shortDate(g.event_date)}${g.start_time ? ` ${clock(g.start_time)}` : ""}`}
+              mapsUrl={mapsUrl(g.venue_name, g.suburb)}
+              icsPath={`/gigs/${g.slug}/calendar.ics`}
+            />
+          )}
         </div>
         <div className="next-card" style={{ cursor: "default" }}>
           <span className="kicker">When and where</span>

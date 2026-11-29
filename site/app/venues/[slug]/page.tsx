@@ -6,6 +6,7 @@ import { GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, venueLd } from "@/lib/jsonld";
 import { getVenue, listVenues, upcomingGigs } from "@/lib/queries";
 import { clock, hostOf, longDate, shortDate } from "@/lib/format";
+import { mapsUrl } from "@/lib/gigview";
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -64,7 +65,8 @@ export default async function VenuePage({ params }: Props) {
             {stats.usual_start ? `Music usually starts around ${clock(stats.usual_start)}.` : ""}
           </p>
           <div className="actions">
-            {venue.website && <a className="btn" href={venue.website} rel="noopener">Venue website</a>}
+            <a className="btn" href={mapsUrl(venue.name, venue.suburb)} target="_blank" rel="noopener">Directions</a>
+            {venue.website && <a className="btn ghost" href={venue.website} rel="noopener">Venue website</a>}
             {venue.instagram && <a className="btn ghost" href={`https://www.instagram.com/${venue.instagram}/`} rel="noopener">@{venue.instagram}</a>}
           </div>
         </div>

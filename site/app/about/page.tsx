@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { Crumbs } from "@/components/Chrome";
+import { Crumbs, Stat } from "@/components/Chrome";
+import { totals } from "@/lib/queries";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "How the listings work",
@@ -7,11 +10,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
-export default function About() {
+export default async function About() {
+  const t = await totals();
   return (
     <main className="wrap" style={{ maxWidth: 820 }}>
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "How the listings work" }]} />
       <h1 className="title">How the listings work</h1>
+      {t && (
+        <div className="stats">
+          <Stat value={t.gigs} label="Upcoming gigs listed" accent />
+          <Stat value={t.venues} label="Venues with gigs coming up" />
+          <Stat value={t.acts} label="Acts playing" />
+          <Stat value={t.sources} label="Sources checked weekly" />
+        </div>
+      )}
       <section className="card stack" style={{ fontSize: 17, lineHeight: 1.6 }}>
         <p style={{ margin: 0 }}>
           Every week we read each venue&apos;s own gig page, the ticketing pages it uses and its official Instagram

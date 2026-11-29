@@ -1,52 +1,58 @@
 import Link from "next/link";
 import type { Gig } from "@/lib/queries";
-import { entryLabel, longDate, shortDate, timeRange } from "@/lib/format";
+import { longDate, shortDate, timeRange } from "@/lib/format";
+import { headline, shortBlurb, shortEntry } from "@/lib/gigview";
 
-/** A gig line: always real links to the gig, its acts and its venue, so crawlers can follow them. */
+/** One gig: who's playing first, then what kind of act, then where. Real links throughout for crawlers. */
 export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean; showDate?: boolean }) {
-  const acts = g.artists.filter((a) => a.name !== g.title);
+  const { main, sub } = headline(g);
+  const blurb = shortBlurb(g.blurb);
+  const time = timeRange(g.start_time, g.end_time);
+  const entry = shortEntry(g);
   return (
     <li className="gig-row">
-      <span className="when">
-        {showDate ? shortDate(g.event_date) : timeRange(g.start_time, g.end_time) || "Time TBC"}
+      <span className={`when${!showDate && !time ? " unknown" : ""}`}>
+        {showDate ? shortDate(g.event_date) : time || "Time not listed"}
       </span>
       <span className="what">
-        <Link className="t" href={`/gigs/${g.slug}`}>{g.title}</Link>
-        {acts.length > 0 && (
-          <span className="where">
-            {acts.map((a, i) => (
-              <span key={a.slug}>{i > 0 && ", "}<Link href={`/artists/${a.slug}`}>{a.name}</Link></span>
-            ))}
-          </span>
-        )}
+        <Link className="t" href={`/gigs/${g.slug}`}>{main}</Link>
+        {sub && <span className="sub">{sub}</span>}
+        {blurb && <span className="blurb">{blurb}</span>}
         {!hideVenue && (
           <span className="where">
-            <Link href={`/venues/${g.venue_slug}`}>{g.venue_name}</Link>, {g.suburb}
-            {showDate && g.start_time ? ` · ${timeRange(g.start_time, g.end_time)}` : ""}
+            <Link href={`/venues/${g.venue_slug}`}>{g.venue_name.split(" (")[0]}</Link>
+            <b>{g.suburb}</b>
+            {showDate && time ? <span> · {time}</span> : null}
           </span>
         )}
-        {g.publish_state === "tbc" && <span><span className="tbc">Details to be confirmed</span></span>}
+        {g.publish_state === "tbc" && (
+          <span className="onesource" title="We found this gig in one place and couldn't double-check it yet">
+            Found on one site so far · worth checking before you go
+          </span>
+        )}
       </span>
-      <span className="entry">{entryLabel(g)}</span>
+      <span className="entry">{entry}</span>
     </li>
   );
 }
 
-export function GigsByDay({ gigs, hideVenue, empty }: { gigs: Gig[]; hideVenue?: boolean; empty?: string }) {
-  if (!gigs.length) return <p className="src">{empty ?? "No upcoming gigs found yet."}</p>;
+export function groupByDay(gigs: Gig[]): [string, Gig[]][] {
   const days = new Map<string, Gig[]>();
   for (const g of gigs) {
     const key = g.event_date ?? "tbc";
     days.set(key, [...(days.get(key) ?? []), g]);
   }
+  return [...days.entries()];
+}
+
+export function GigsByDay({ gigs, hideVenue, empty }: { gigs: Gig[]; hideVenue?: boolean; empty?: string }) {
+  if (!gigs.length) return <p className="src">{empty ?? "No upcoming gigs found yet."}</p>;
   return (
-    <div className="stack" style={{ gap: 26 }}>
-      {[...days.entries()].map(([day, list]) => (
+    <div className="days">
+      {groupByDay(gigs).map(([day, list]) => (
         <section className="day" key={day}>
           <h3><time dateTime={day}>{longDate(day === "tbc" ? null : day)}</time></h3>
-          <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {list.map((g) => <GigRow key={g.slug} g={g} hideVenue={hideVenue} />)}
-          </ol>
+          <ol>{list.map((g) => <GigRow key={g.slug} g={g} hideVenue={hideVenue} />)}</ol>
         </section>
       ))}
     </div>
@@ -54,9 +60,5 @@ export function GigsByDay({ gigs, hideVenue, empty }: { gigs: Gig[]; hideVenue?:
 }
 
 export function GigListFlat({ gigs, hideVenue }: { gigs: Gig[]; hideVenue?: boolean }) {
-  return (
-    <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-      {gigs.map((g) => <GigRow key={g.slug} g={g} hideVenue={hideVenue} showDate />)}
-    </ol>
-  );
+  return <ol className="flat">{gigs.map((g) => <GigRow key={g.slug} g={g} hideVenue={hideVenue} showDate />)}</ol>;
 }

@@ -25,6 +25,8 @@ export type Gig = {
   suburb: string;
   last_checked_at: string;
   updated_at: string;
+  blurb: string | null;
+  source_count: number;
   artists: ArtistRef[];
 };
 
@@ -33,6 +35,9 @@ const GIG_SELECT = `
          e.is_free, e.price_min, e.ticket_url, e.description, e.publish_state, e.status,
          e.last_checked_at, e.updated_at,
          v.slug AS venue_slug, v.name AS venue_name, v.suburb,
+         COALESCE(e.description, (SELECT a.bio FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
+                                  WHERE ea.event_id = e.id AND a.bio IS NOT NULL ORDER BY ea.billing_order LIMIT 1)) AS blurb,
+         (SELECT count(DISTINCT s.source_id)::int FROM sightings s WHERE s.event_id = e.id) AS source_count,
          COALESCE((SELECT json_agg(json_build_object('slug', a.slug, 'name', a.name) ORDER BY ea.billing_order)
                    FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
                    WHERE ea.event_id = e.id), '[]') AS artists
