@@ -107,7 +107,9 @@ export default function GigBrowser({
     [base, today, now],
   );
   // On the home page the Tonight panel covers today, so the list carries on from tomorrow.
-  const panelShown = Boolean(showTonight && when !== "tonight" && tonight.length > 0);
+  // Only when the chosen range includes today (Next 7 days, All dates, or a weekend we're already in).
+  const rangeIncludesToday = when === "week" || when === "all" || (when === "weekend" && weekendRange(today)[0] === today);
+  const panelShown = Boolean(showTonight && rangeIncludesToday && tonight.length > 0);
   const shown = panelShown ? listed.filter((g) => g.event_date !== today) : listed;
   const onNow = now ? tonight.filter((g) => isOnNow(g, now.minutes)) : [];
   const later = tonight.filter((g) => !onNow.includes(g));
@@ -155,7 +157,8 @@ export default function GigBrowser({
       )}
 
       <p className="count" aria-live="polite">
-        {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"} {when === "all" ? "coming up" : label}
+        {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
+        {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
         {area ? ` in ${AREAS.find((a) => a.key === area)!.label}` : ""}{free ? ", free entry" : ""}
       </p>
 
@@ -170,7 +173,10 @@ export default function GigBrowser({
         </div>
       ) : panelShown ? null : (
         <div className="empty">
-          <p>Nothing listed {when === "all" ? "" : label}{area ? " in that area" : ""}{free ? " with free entry" : ""} yet.</p>
+          <p>
+            Nothing listed {when === "all" ? "" : label}{area ? " in that area" : ""}{free ? " with free entry" : ""} yet.
+            {when === "tomorrow" || when === "tonight" ? " Early in the week is quiet on the beaches; most gigs are Wednesday to Sunday." : ""}
+          </p>
           <div className="chip-row">
             {when !== "week" && when !== "all" && <button type="button" className="fchip" onClick={() => setWhen("week")}>Show the next 7 days</button>}
             {area && <button type="button" className="fchip" onClick={() => setArea(null)}>All areas</button>}
