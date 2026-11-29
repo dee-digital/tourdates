@@ -52,7 +52,7 @@ export default async function GenrePage({ params }: Props) {
             ? `${gigs.length} coming up${free ? `, ${free} of them free` : ""}.`
             : "Nothing listed right now; we check the venues every week."}
         </p>
-        <p><Link className="more" href={`/?genre=${g.key}`}>Filter this week&apos;s gigs by {g.short.toLowerCase()}</Link></p>
+        <p><Link className="more" href={`/?genre=${g.key}`}>See this week&apos;s {g.label} gigs on the home page</Link></p>
       </div>
       <div className="grid-2">
         <section className="card"><GigsByDay gigs={gigs} empty={`No ${g.label.toLowerCase()} gigs listed yet.`} /></section>
