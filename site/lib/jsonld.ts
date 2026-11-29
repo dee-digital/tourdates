@@ -1,0 +1,132 @@
+import type { Artist, Gig, Media, Venue } from "./queries";
+import { SITE_URL, isoDateTime } from "./format";
+
+type Json = Record<string, unknown>;
+
+export function venueAddress(v: Pick<Venue, "address" | "suburb">): Json {
+  return {
+    "@type": "PostalAddress",
+    ...(v.address ? { streetAddress: v.address } : {}),
+    addressLocality: v.suburb,
+    addressRegion: "NSW",
+    addressCountry: "AU",
+  };
+}
+
+export function venueLd(v: Venue, events: Gig[] = []): Json {
+  const sameAs = [v.website, v.instagram && `https://www.instagram.com/${v.instagram}/`].filter(Boolean);
+  return {
+    "@context": "https://schema.org",
+    "@type": "MusicVenue",
+    "@id": `${SITE_URL}/venues/${v.slug}#venue`,
+    name: v.name,
+    url: `${SITE_URL}/venues/${v.slug}`,
+    address: venueAddress(v),
+    ...(v.lat && v.lng ? { geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng } } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(events.length ? { event: events.slice(0, 20).map((g) => eventLd(g, { compact: true })) } : {}),
+  };
+}
+
+export function artistSameAs(a: Pick<Artist, "instagram" | "website" | "spotify_artist_id" | "youtube_channel_id">): string[] {
+  return [
+    a.website,
+    a.instagram && `https://www.instagram.com/${a.instagram}/`,
+    a.spotify_artist_id && `https://open.spotify.com/artist/${a.spotify_artist_id}`,
+    a.youtube_channel_id && `https://www.youtube.com/channel/${a.youtube_channel_id}`,
+  ].filter(Boolean) as string[];
+}
+
+export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; performers?: Artist[] } = {}): Json {
+  if (!g.event_date) return {};
+  const status = g.status === "cancelled" ? "EventCancelled" : "EventScheduled";
+  const performers = (opts.performers?.length ? opts.performers : g.artists).map((a) => ({
+    "@type": "MusicGroup",
+    name: a.name,
+    url: `${SITE_URL}/artists/${a.slug}`,
+    ...("instagram" in a ? { sameAs: artistSameAs(a as Artist) } : {}),
+  }));
+  const offers = g.is_free || g.price_min !== null || g.ticket_url
+    ? {
+        "@type": "Offer",
+        priceCurrency: "AUD",
+        ...(g.is_free ? { price: 0 } : g.price_min !== null ? { price: g.price_min } : {}),
+        url: g.ticket_url || `${SITE_URL}/gigs/${g.slug}`,
+      }
+    : undefined;
+  return {
+    ...(opts.compact ? {} : { "@context": "https://schema.org" }),
+    "@type": "MusicEvent",
+    "@id": `${SITE_URL}/gigs/${g.slug}#event`,
+    name: g.title,
+    url: `${SITE_URL}/gigs/${g.slug}`,
+    startDate: isoDateTime(g.event_date, g.start_time),
+    ...(g.end_time && g.start_time ? { endDate: isoDateTime(g.end_time < g.start_time ? nextDay(g.event_date) : g.event_date, g.end_time) } : {}),
+    ...(g.doors_time ? { doorTime: isoDateTime(g.event_date, g.doors_time) } : {}),
+    eventStatus: `https://schema.org/${status}`,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: {
+      "@type": "MusicVenue",
+      name: g.venue_name,
+      url: `${SITE_URL}/venues/${g.venue_slug}`,
+      address: venueAddress(opts.venue ?? { address: null, suburb: g.suburb }),
+    },
+    ...(performers.length ? { performer: performers } : {}),
+    ...(g.is_free !== null ? { isAccessibleForFree: g.is_free } : {}),
+    ...(offers ? { offers } : {}),
+    ...(g.description && !opts.compact ? { description: g.description } : {}),
+  };
+}
+
+function nextDay(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+export function artistLd(a: Artist, upcoming: Gig[], media: Media[]): Json {
+  const sameAs = artistSameAs(a);
+  const videos = media.filter((m) => m.kind === "youtube_video").slice(0, 3);
+  return {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    "@id": `${SITE_URL}/artists/${a.slug}#artist`,
+    name: a.name,
+    url: `${SITE_URL}/artists/${a.slug}`,
+    ...(a.bio ? { description: a.bio } : {}),
+    ...(a.genres?.length ? { genre: a.genres } : {}),
+    ...(a.hometown ? { foundingLocation: { "@type": "Place", name: a.hometown } } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(videos.length ? {
+      subjectOf: videos.map((v) => ({
+        "@type": "VideoObject",
+        name: v.title || `${a.name} on YouTube`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${v.external_id}`,
+        thumbnailUrl: `https://i.ytimg.com/vi/${v.external_id}/hqdefault.jpg`,
+        ...(v.published_at ? { uploadDate: v.published_at.replace(" ", "T") } : {}),
+      })),
+    } : {}),
+    ...(upcoming.length ? { event: upcoming.slice(0, 20).map((g) => eventLd(g, { compact: true })) } : {}),
+  };
+}
+
+export function breadcrumbLd(items: { name: string; path: string }[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem", position: i + 1, name: it.name, item: `${SITE_URL}${it.path}`,
+    })),
+  };
+}
+
+export function itemListLd(name: string, gigs: Gig[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    itemListElement: gigs.slice(0, 50).map((g, i) => ({
+      "@type": "ListItem", position: i + 1, url: `${SITE_URL}/gigs/${g.slug}`,
+    })),
+  };
+}

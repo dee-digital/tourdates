@@ -1,0 +1,41 @@
+name,suburb,difficulty,gig_page,fetch_method,notes
+7th Day Brewery,Brookvale,hard,https://7thdaybrewery.com.au/gigs,http,"Wix page: loose text, some lineups only in poster images, no years, a date that doesn't match its weekday"
+Bucketty's Brewing Co,Brookvale,medium,https://www.buckettys.com.au/events,browser,"Clean cards with times, Instagram handles and bios; loads with JavaScript"
+Felons Barrel Room,Manly,easy,https://felonsbrewingco.com.au/pages/felons-barrel-room,http,Card list with one page per event; no years on dates
+Dee Why RSL,Dee Why,easy,https://deewhyrsl.com.au/whats-on/,http,"Clean list with dates, times, prices and a page per show"
+Avalon Beach RSL,Avalon Beach,medium,https://songkick.com/venues/119219-avalon-beach-rsl-club,http,Ticketed shows on Moshtix; club's own listing not checked yet
+Harbord Diggers,Freshwater,easy,https://www.harborddiggers.com.au/weekly-activities/live-music,http,"Plain text, one month at a time, no years"
+Wings n Tins,Dee Why,hard,,instagram,"No gig page found; shows turn up on Humanitix, The Music and socials"
+Modus Operandi Brewing,Mona Vale,hard,,instagram,Live music Sat and Sun; no online lineup found
+Narrabeen Sands Hotel,Narrabeen,hard,,instagram,No online lineup found
+Felons Manly,Manly,easy,https://felonsbrewingco.com.au/blogs/whats-on-manly/live-music-at-felons-manly,http,Weekly program; acts not named
+Hotel Steyne (Moonshine Bar),Manly,medium,https://hotelsteyne.com.au/whats-on/,http,What's-on page with regular nights and ticketed shows
+New Brighton Hotel (Shark Bar),Manly,medium,,instagram,Live music and DJs Fri–Sat; occasional ticketed touring shows
+Donny's Manly,Manly,hard,https://www.donnys.com.au/whatson,http,Only lists regular nights; acts not named
+Ivanhoe Hotel,Manly,hard,,instagram,Pub rock and funk bands on Saturdays; acts not named online
+Belgrave Cartel,Manly,hard,https://www.belgravecartel.com.au/,instagram,Live music Wednesdays; acts not named online
+4 Pines Manly,Manly,hard,,instagram,"Jazz, Jugs & Jams on Thursdays; acts not named online"
+55 North,Manly,medium,https://55north.com.au/events/,http,DJ afternoons Thu–Sat
+Henry G's Wine Parlour,Manly,medium,https://www.henrygs.com.au/whatson,http,Live pianist Fri–Sat
+In Situ Bar & Restaurant,Manly,hard,,email,Lineups only sent by email
+Manly Pavilion,Manly,hard,,instagram,Bands and DJs on Saturday nights
+The Hold,Manly,hard,,instagram,Live music Tuesdays; acts not named online
+Shore Beach Club,Manly,hard,,instagram,DJs on weekends
+"Boilerhouse, Q Station",Manly,medium,https://qstation.com.au/whats-on/,http,Afternoon live music and jazz nights
+Bombies (Harbord Hotel rooftop),Freshwater,medium,https://bombies.com.au/whats-on/,browser,Ticketed shows and NYE; homepage showed stale gigs with no year
+Harbord Hotel (main bar),Freshwater,medium,https://www.eventbrite.com/o/harbord-hotel-108548863121,http,Free local gigs; ticketed shows on Eventbrite
+Noble Craft Distillers (Rossco's Bar),Brookvale,easy,https://www.trybooking.com/eventlist/futureproof,http,Free gigs; each a TryBooking event with the act named
+Manly Leagues Club,Brookvale,,,http,Not checked yet
+LABEL.,Brookvale,medium,https://events.humanitix.com/label-presents-matroda-us,http,Club nights ticketed on Humanitix
+Freshie Clubhouse (Freshwater Brewing Co),Brookvale,,,instagram,Open; relaunched as Freshie Clubhouse in mid-2026
+Nomad Brewing,Brookvale,medium,https://untappd.com/v/nomad-brewing-co-and-transit-lounge-bar/2010178,http,Gigs on Untappd with act names
+Dad & Dave's Brewing,Brookvale,hard,,instagram,Weekend live music; directories stale
+Dee Why Hotel,Dee Why,,,instagram,Not checked yet
+The Beach Club Collaroy,Collaroy,,,instagram,Free live music Fri–Sun. Not checked yet
+The Mona Vale Hotel (The Mona),Mona Vale,,,instagram,Not checked yet
+Pittwater RSL,Mona Vale,medium,https://www.pittwaterrsl.com.au/specialevents,http,Dates but no times or prices
+The Newport,Newport,,,instagram,Not checked yet
+Avalon Beach SLSC (Bangalley Bar),Avalon Beach,hard,,instagram,Sunday Sessions announced on social media
+Avalon Bowling Club,Avalon Beach,medium,https://www.pittwateronlinenews.com/events-in-sydney.php,http,Monthly lineups in Pittwater Online News
+Glen Street Theatre,Belrose,easy,https://www.northernbeaches.nsw.gov.au/things-to-do/whats-on/event-calendar/glen-street-theatre-events,http,Council-run theatre
+Evergreen Music Studios,Brookvale,easy,https://events.humanitix.com/mingusbythebrook,http,Ticketed Tea By The Brook gigs on TryBooking and Humanitix

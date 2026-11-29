@@ -1,0 +1,35 @@
+# Local development: Postgres, the site, and a one-off pipeline container.
+#   docker compose up -d db
+#   docker compose run --rm pipeline migrate && docker compose run --rm pipeline seed
+#   docker compose up site        -> http://localhost:3000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tourdates
+      POSTGRES_PASSWORD: tourdates
+      POSTGRES_DB: tourdates
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  pipeline:
+    build: ./pipeline
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql://tourdates:tourdates@db:5432/tourdates
+      SITE_URL: http://site:3000
+    volumes: ["./db:/app/db:ro"]
+    depends_on: [db]
+    profiles: [tools]
+
+  site:
+    build: ./site
+    environment:
+      DATABASE_URL: postgresql://tourdates:tourdates@db:5432/tourdates
+      SITE_URL: http://localhost:3000
+      REVALIDATE_SECRET: ${REVALIDATE_SECRET:-dev-secret}
+    ports: ["3000:3000"]
+    depends_on: [db]
+
+volumes:
+  pgdata:

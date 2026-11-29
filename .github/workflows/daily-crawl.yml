@@ -1,0 +1,56 @@
+name: Daily crawl
+
+on:
+  schedule:
+    - cron: "17 19 * * *"   # 6:17am Sydney (AEDT); 5:17am in winter
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Only crawl this venue slug or source URL"
+        required: false
+
+concurrency: { group: crawl, cancel-in-progress: false }
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults: { run: { working-directory: pipeline } }
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DATABASE_SSL: "true"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+      SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+      SITE_URL: https://tourdates.info
+      REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install ".[browser,dev]" && python -m playwright install --with-deps chromium
+      - run: python -m pytest -q tests/test_rules.py
+      - run: tourdates migrate
+      - run: tourdates crawl ${{ inputs.only && format('--only {0}', inputs.only) || '' }}
+      - run: tourdates status
+
+  tests:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: t, POSTGRES_PASSWORD: t, POSTGRES_DB: t }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: pipeline } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ".[dev]"
+      - run: python -m pytest -q
+        env: { TEST_DATABASE_URL: "postgresql://t:t@localhost:5432/t" }

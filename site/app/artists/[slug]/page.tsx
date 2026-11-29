@@ -1,0 +1,185 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
+import { GigListFlat } from "@/components/GigList";
+import { InstagramPost, SpotifyArtist, YouTubeLite } from "@/components/Embeds";
+import { artistLd, breadcrumbLd } from "@/lib/jsonld";
+import { getArtist, listArtists, pastGigs, upcomingGigs } from "@/lib/queries";
+import { REGION_NAME, clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
+
+export const revalidate = 3600;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  try {
+    return (await listArtists()).filter((a) => a.upcoming > 0).map((a) => ({ slug: a.slug }));
+  } catch {
+    return [];
+  }
+}
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const slug = (await params).slug;
+  const data = await getArtist(slug);
+  if (!data) return {};
+  const next = (await upcomingGigs({ artist: slug, limit: 1 }))[0];
+  const { artist, stats } = data;
+  return {
+    title: `${artist.name} tour dates and gigs`,
+    description: next
+      ? `${artist.name}'s next gig is ${shortDate(next.event_date)} at ${next.venue_name}, ${next.suburb}. ` +
+        `${stats.upcoming} upcoming date${stats.upcoming === 1 ? "" : "s"} on the ${REGION_NAME}, with times and entry.`
+      : `Gigs ${artist.name} has played on Sydney's ${REGION_NAME}, and where to find them online.`,
+    alternates: { canonical: `/artists/${artist.slug}` },
+  };
+}
+
+export default async function ArtistPage({ params }: Props) {
+  const slug = (await params).slug;
+  const data = await getArtist(slug);
+  if (!data) notFound();
+  const { artist, media, stats, billedWith, venues } = data;
+  const [upcoming, past] = await Promise.all([upcomingGigs({ artist: slug }), pastGigs({ artist: slug })]);
+  if (!upcoming.length && !past.length) notFound();
+  const next = upcoming[0];
+  const videos = media.filter((m) => m.kind === "youtube_video").slice(0, 3);
+  const posts = media.filter((m) => m.kind === "instagram_post").slice(0, 3);
+  const other = media.filter((m) => m.kind === "bandcamp" || m.kind === "soundcloud");
+  const homeSuburb = venues[0]?.suburb;
+  const enough = stats.total >= 3; // patterns from one or two gigs would mislead
+
+  return (
+    <main className="wrap">
+      <JsonLd data={[artistLd(artist, upcoming, media),
+        breadcrumbLd([{ name: "Artists", path: "/artists" }, { name: artist.name, path: `/artists/${artist.slug}` }])]} />
+      <Crumbs items={[{ name: "Artists", path: "/artists" }, { name: artist.name }]} />
+
+      <section className="hero">
+        <div className="copy">
+          <p className="kicker accent">
+            {artist.genres?.length ? `${artist.genres.slice(0, 2).join(", ")} · ` : ""}Plays the {REGION_NAME}
+          </p>
+          <h1 className="display">{artist.name}</h1>
+          {artist.bio && <p className="lede">{artist.bio}</p>}
+          <div className="actions">
+            {artist.website && <a className="btn" href={artist.website} rel="noopener">Official website</a>}
+            {artist.instagram && (
+              <a className="btn ghost" href={`https://www.instagram.com/${artist.instagram}/`} rel="noopener">@{artist.instagram}</a>
+            )}
+            {artist.spotify_artist_id && (
+              <a className="btn ghost" href={`https://open.spotify.com/artist/${artist.spotify_artist_id}`} rel="noopener">Spotify</a>
+            )}
+            {artist.youtube_channel_id && (
+              <a className="btn ghost" href={`https://www.youtube.com/channel/${artist.youtube_channel_id}`} rel="noopener">YouTube</a>
+            )}
+          </div>
+        </div>
+        {next ? (
+          <Link className="next-card" href={`/gigs/${next.slug}`}>
+            <span className="kicker">Next gig</span>
+            <span className="big">{shortDate(next.event_date)}</span>
+            <span style={{ fontSize: 18, fontWeight: 600 }}>{next.venue_name}, {next.suburb}</span>
+            {next.title !== artist.name && <span className="muted">{next.title}</span>}
+            <span className="muted">
+              {[timeRange(next.start_time, next.end_time), next.is_free ? "Free" : next.entry_text].filter(Boolean).join(" · ") ||
+                "Time and entry: not listed yet"}
+            </span>
+          </Link>
+        ) : (
+          <div className="next-card"><span className="kicker">Next gig</span><span className="big">None listed</span>
+            <span className="muted">We check venue listings every day and will add the next one when it appears.</span></div>
+        )}
+      </section>
+
+      <section aria-labelledby="nums" className="stack">
+        <h2 id="nums" className="sr">{artist.name} by the numbers</h2>
+        <div className="stats">
+          <Stat value={stats.upcoming} label="Upcoming gigs" accent />
+          <Stat value={stats.venues} label={`Venue${stats.venues === 1 ? "" : "s"} played`} />
+          {enough && stats.top_weekday && <Stat value={stats.top_weekday.slice(0, 3)} label="Night they play most" />}
+          {enough && stats.usual_start && <Stat value={clock(stats.usual_start)} label="Usual start time" />}
+          {enough && stats.free_share !== null && <Stat value={`${stats.free_share}%`} label="Of their gigs are free" />}
+        </div>
+        <p className="src">
+          Worked out from {stats.total} gig{stats.total === 1 ? "" : "s"} we&apos;ve found
+          {stats.first_seen && stats.first_seen < todaySydney() ? ` since ${longDate(stats.first_seen)}` : ""}.
+        </p>
+      </section>
+
+      <div className="grid-2">
+        <section aria-labelledby="dates" className="card stack">
+          <div className="stack" style={{ gap: 4 }}>
+            <h2 id="dates" className="h2">Tour dates</h2>
+            <p className="src">From venue websites, ticketing pages and Instagram, checked daily</p>
+          </div>
+          {upcoming.length ? <GigListFlat gigs={upcoming} /> : <p className="src">No upcoming gigs listed.</p>}
+          {past.length > 0 && (
+            <details>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Past gigs ({past.length})</summary>
+              <GigListFlat gigs={past} />
+            </details>
+          )}
+        </section>
+
+        <div className="stack" style={{ gap: 24 }}>
+          {venues.length > 0 && (
+            <section aria-labelledby="venues" className="card stack">
+              <h2 id="venues" className="h2">Where they play</h2>
+              <div className="chips">
+                {venues.map((v) => (
+                  <Link key={v.slug} className="chip" href={`/venues/${v.slug}`}>{v.name}<small>{v.gigs}</small></Link>
+                ))}
+              </div>
+              {homeSuburb && <p className="src">Most often in {homeSuburb}</p>}
+            </section>
+          )}
+          {billedWith.length > 0 && (
+            <section aria-labelledby="with" className="card stack">
+              <div className="stack" style={{ gap: 4 }}>
+                <h2 id="with" className="h2">Often on the bill with</h2>
+                <p className="src">Linked automatically from shared lineups</p>
+              </div>
+              <div className="chips">
+                {billedWith.map((a) => <Link key={a.slug} className="chip" href={`/artists/${a.slug}`}>{a.name}</Link>)}
+              </div>
+            </section>
+          )}
+          {(artist.website || other.length > 0) && (
+            <section aria-labelledby="links" className="card stack">
+              <h2 id="links" className="h2">Find {artist.name} online</h2>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
+                {artist.website && <li>Website: <a href={artist.website} rel="noopener">{hostOf(artist.website)}</a></li>}
+                {other.map((m) => (
+                  <li key={m.external_id}>{m.kind === "bandcamp" ? "Bandcamp" : "SoundCloud"}: <a href={m.external_id} rel="noopener">{hostOf(m.external_id)}</a></li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      </div>
+
+      {(videos.length > 0 || artist.spotify_artist_id) && (
+        <section aria-labelledby="watch" className="card stack">
+          <div className="stack" style={{ gap: 4 }}>
+            <h2 id="watch" className="h2">Watch and listen</h2>
+            <p className="src">Embedded from {artist.name}&apos;s own channels</p>
+          </div>
+          <div className="grid-2">
+            {videos.map((v) => <YouTubeLite key={v.external_id} id={v.external_id} title={v.title ?? artist.name} />)}
+            {artist.spotify_artist_id && <SpotifyArtist id={artist.spotify_artist_id} name={artist.name} />}
+          </div>
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section aria-labelledby="ig" className="card stack">
+          <h2 id="ig" className="h2">On Instagram</h2>
+          <div className="ig-grid">{posts.map((p) => <InstagramPost key={p.external_id} shortcode={p.external_id} />)}</div>
+        </section>
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,134 @@
+"""Load the Northern Beaches research (db/seed/*.csv) into the database.
+
+Each seed gig was read off its source page during research, so it is stored
+as a sighting of that source with verified=True. From then on the daily crawl
+keeps it current like any other gig.
+"""
+from __future__ import annotations
+
+import csv
+from collections import OrderedDict
+from datetime import date
+from pathlib import Path
+from urllib.parse import urlparse
+
+from . import store
+from .config import db_dir
+from .models import RawGig
+from .normalise import slugify
+from .validate import clean, mark_stale_page
+
+TICKETING_HOSTS = ("trybooking.com", "humanitix.com", "moshtix.com", "ticketek.com", "oztix.com",
+                   "eventbrite.com", "ticketmaster.com", "untappd.com", "megatix.com")
+REGION = ("northern-beaches", "Northern Beaches", "Australia/Sydney")
+
+
+def source_kind(url: str) -> str:
+    host = urlparse(url).netloc.lower()
+    if "instagram.com" in host:
+        return "instagram"
+    if any(h in host for h in TICKETING_HOSTS):
+        return "ticketing"
+    return "venue_page"
+
+
+TRUST = {"venue_page": 0.7, "ticketing": 0.65, "aggregator": 0.5, "instagram": 0.6, "email": 0.65}
+
+
+def get_source(conn, url: str, venue_id: int, fetch_method: str = "http") -> dict:
+    kind = source_kind(url)
+    url_or_handle = url if kind != "instagram" else url.rstrip("/").split("/")[-1].lower()
+    row = conn.execute("""INSERT INTO sources (venue_id, kind, url, fetch_method, trust)
+                          VALUES (%s,%s,%s,%s,%s)
+                          ON CONFLICT (kind, url) DO UPDATE SET venue_id = COALESCE(sources.venue_id, EXCLUDED.venue_id)
+                          RETURNING *""",
+                       (venue_id, kind, url_or_handle, "instagram" if kind == "instagram" else fetch_method,
+                        TRUST[kind])).fetchone()
+    return row
+
+
+def load_venues(conn, path: Path) -> dict[str, dict]:
+    region_id = conn.execute("""INSERT INTO regions (slug, name, timezone) VALUES (%s,%s,%s)
+                                ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name RETURNING id""",
+                             REGION).fetchone()["id"]
+    venues: dict[str, dict] = {}
+    with path.open(newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            gig_page = (r.get("gig_page") or "").strip()
+            website = None
+            if gig_page and source_kind(gig_page) == "venue_page":
+                p = urlparse(gig_page)
+                website = f"{p.scheme}://{p.netloc}/"
+            instagram = (r.get("instagram") or "").strip().lstrip("@").lower() or None
+            v = conn.execute("""INSERT INTO venues (slug, name, suburb, region_id, website, instagram, notes)
+                                VALUES (%s,%s,%s,%s,%s,%s,%s)
+                                ON CONFLICT (slug) DO UPDATE SET name=EXCLUDED.name, suburb=EXCLUDED.suburb,
+                                  website=COALESCE(EXCLUDED.website, venues.website),
+                                  instagram=COALESCE(EXCLUDED.instagram, venues.instagram),
+                                  notes=EXCLUDED.notes, updated_at=now()
+                                RETURNING *""",
+                             (slugify(r["name"]), r["name"].strip(), r["suburb"].strip(), region_id,
+                              website, instagram, r.get("notes") or None)).fetchone()
+            venues[r["name"].strip()] = v
+            method = (r.get("fetch_method") or "http").strip()
+            if gig_page and method in ("http", "browser"):
+                get_source(conn, gig_page, v["id"], method)
+            if instagram:
+                get_source(conn, f"https://www.instagram.com/{instagram}/", v["id"])
+            if method == "email":
+                conn.execute("""INSERT INTO sources (venue_id, kind, url, fetch_method, trust)
+                                VALUES (%s,'email',%s,'email',0.65) ON CONFLICT DO NOTHING""",
+                             (v["id"], f"email:{v['slug']}"))
+    return venues
+
+
+def group_rows(rows: list[dict]) -> "OrderedDict[tuple, list[dict]]":
+    """The research sheet has one row per act; a show is acts sharing a date, venue and event name."""
+    groups: OrderedDict[tuple, list[dict]] = OrderedDict()
+    for r in rows:
+        key = (r["date"], r["venue"], r["event"] or r["artist"])
+        groups.setdefault(key, []).append(r)
+    return groups
+
+
+def load_gigs(conn, path: Path, venues: dict[str, dict], today: date) -> int:
+    with path.open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    cache = store.known_artists(conn)
+    count = 0
+    for (d, venue_name, title), acts in group_rows(rows).items():
+        venue = venues[venue_name]
+        first = acts[0]
+        raw = RawGig(
+            date_text=d,
+            time_text=first["time"],
+            title=title,
+            artists=[a["artist"] for a in acts],
+            entry_text=first["entry"],
+            description=first["about"] if len(acts) == 1 and first["about"] else None,
+            instagram_handles={a["artist"]: a["instagram"] for a in acts if a["instagram"]},
+            source_url=first["source"],
+        )
+        gig = clean(raw, today)
+        if not d:
+            gig.flags.append("weekday_mismatch")  # e.g. 7th Day's "Sun 30 Jan" (a Saturday)
+        mark_stale_page([gig], today)
+        source = get_source(conn, first["source"], venue["id"],
+                            "browser" if "buckettys" in first["source"] else "http")
+        event_id = store.upsert_gig(conn, venue=venue, source=source, gig=gig,
+                                    verified=bool(d), raw=raw.__dict__, cache=cache)
+        for a in acts:  # bios from the venue listing
+            if a["about"]:
+                conn.execute("""UPDATE artists SET bio = COALESCE(bio, %s)
+                                WHERE id IN (SELECT artist_id FROM event_artists WHERE event_id=%s)
+                                  AND name = %s""", (a["about"], event_id, a["artist"]))
+        count += 1
+    return count
+
+
+def seed(conn, today: date) -> dict:
+    seed_dir = db_dir() / "seed"
+    venues = load_venues(conn, seed_dir / "venues.csv")
+    n = load_gigs(conn, seed_dir / "gigs.csv", venues, today)
+    return {"venues": len(venues), "events": n,
+            "artists": conn.execute("SELECT count(*) AS n FROM artists").fetchone()["n"]}

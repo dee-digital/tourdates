@@ -1,0 +1,285 @@
+import { one, query } from "./db";
+
+const TODAY = "(now() AT TIME ZONE 'Australia/Sydney')::date";
+/** Gigs the pipeline is confident enough to show. Held gigs never reach the site. */
+const VISIBLE = "e.status = 'scheduled' AND e.publish_state IN ('published','tbc')";
+
+export type ArtistRef = { slug: string; name: string };
+
+export type Gig = {
+  slug: string;
+  title: string;
+  event_date: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  doors_time: string | null;
+  entry_text: string | null;
+  is_free: boolean | null;
+  price_min: number | null;
+  ticket_url: string | null;
+  description: string | null;
+  publish_state: "published" | "tbc" | "held";
+  status: "scheduled" | "cancelled" | "removed";
+  venue_slug: string;
+  venue_name: string;
+  suburb: string;
+  last_checked_at: string;
+  updated_at: string;
+  artists: ArtistRef[];
+};
+
+const GIG_SELECT = `
+  SELECT e.slug, e.title, e.event_date, e.start_time, e.end_time, e.doors_time, e.entry_text,
+         e.is_free, e.price_min, e.ticket_url, e.description, e.publish_state, e.status,
+         e.last_checked_at, e.updated_at,
+         v.slug AS venue_slug, v.name AS venue_name, v.suburb,
+         COALESCE((SELECT json_agg(json_build_object('slug', a.slug, 'name', a.name) ORDER BY ea.billing_order)
+                   FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
+                   WHERE ea.event_id = e.id), '[]') AS artists
+  FROM events e JOIN venues v ON v.id = e.venue_id`;
+
+export async function upcomingGigs(opts: {
+  venue?: string; artist?: string; suburb?: string; days?: number; limit?: number;
+} = {}): Promise<Gig[]> {
+  const where = [VISIBLE, `e.event_date >= ${TODAY}`, "v.status <> 'hidden'"];
+  const params: unknown[] = [];
+  if (opts.venue) { params.push(opts.venue); where.push(`v.slug = $${params.length}`); }
+  if (opts.suburb) { params.push(opts.suburb); where.push(`lower(v.suburb) = lower($${params.length})`); }
+  if (opts.artist) {
+    params.push(opts.artist);
+    where.push(`e.id IN (SELECT ea.event_id FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
+                WHERE a.slug = $${params.length})`);
+  }
+  if (opts.days) { params.push(opts.days); where.push(`e.event_date < ${TODAY} + $${params.length}::int`); }
+  params.push(opts.limit ?? 500);
+  return query<Gig>(`${GIG_SELECT} WHERE ${where.join(" AND ")}
+    ORDER BY e.event_date, e.start_time NULLS LAST, e.title LIMIT $${params.length}`, params);
+}
+
+export async function pastGigs(opts: { venue?: string; artist?: string; limit?: number }): Promise<Gig[]> {
+  const where = ["e.publish_state IN ('published','tbc')", `e.event_date < ${TODAY}`];
+  const params: unknown[] = [];
+  if (opts.venue) { params.push(opts.venue); where.push(`v.slug = $${params.length}`); }
+  if (opts.artist) {
+    params.push(opts.artist);
+    where.push(`e.id IN (SELECT ea.event_id FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
+                WHERE a.slug = $${params.length})`);
+  }
+  params.push(opts.limit ?? 30);
+  return query<Gig>(`${GIG_SELECT} WHERE ${where.join(" AND ")}
+    ORDER BY e.event_date DESC LIMIT $${params.length}`, params);
+}
+
+export type SourceRef = { url: string; kind: string; last_seen: string };
+
+export type GigDetail = Gig & {
+  confidence: number;
+  first_seen_at: string;
+  sources: SourceRef[];
+  venue: Venue;
+};
+
+export async function getGig(slug: string): Promise<GigDetail | null> {
+  const gig = await one<Gig & { id: number; venue_id: number; confidence: number; first_seen_at: string }>(
+    `${GIG_SELECT.replace("SELECT e.slug", "SELECT e.id, e.venue_id, e.confidence, e.first_seen_at, e.slug")}
+     WHERE e.slug = $1 AND (e.publish_state IN ('published','tbc') OR e.status <> 'scheduled')`, [slug]);
+  if (!gig) return null;
+  const [sources, venue] = await Promise.all([
+    query<SourceRef>(`SELECT DISTINCT ON (COALESCE(s.url, src.url)) COALESCE(s.url, src.url) AS url,
+                        src.kind, max(s.seen_at) OVER (PARTITION BY COALESCE(s.url, src.url)) AS last_seen
+                      FROM sightings s JOIN sources src ON src.id = s.source_id
+                      WHERE s.event_id = $1 ORDER BY COALESCE(s.url, src.url)`, [gig.id]),
+    getVenueById(gig.venue_id),
+  ]);
+  return { ...gig, sources, venue: venue! };
+}
+
+// ---- artists -----------------------------------------------------------------
+
+export type Media = { kind: string; external_id: string; title: string | null; published_at: string | null };
+
+export type Artist = {
+  id: number;
+  slug: string;
+  name: string;
+  instagram: string | null;
+  website: string | null;
+  spotify_artist_id: string | null;
+  youtube_channel_id: string | null;
+  bio: string | null;
+  hometown: string | null;
+  genres: string[];
+  updated_at: string;
+};
+
+export type ArtistStats = {
+  total: number;
+  upcoming: number;
+  venues: number;
+  suburbs: number;
+  first_seen: string | null;
+  free_share: number | null;
+  top_weekday: string | null;
+  usual_start: string | null;
+};
+
+export async function getArtist(slug: string) {
+  const artist = await one<Artist>("SELECT * FROM artists WHERE slug = $1", [slug]);
+  if (!artist) return null;
+  const [media, stats, billedWith, venues] = await Promise.all([
+    query<Media>(`SELECT kind, external_id, title, published_at FROM artist_media WHERE artist_id = $1
+                  ORDER BY published_at DESC NULLS LAST`, [artist.id]),
+    one<ArtistStats>(`
+      WITH g AS (SELECT e.* , v.suburb FROM events e JOIN venues v ON v.id = e.venue_id
+                 JOIN event_artists ea ON ea.event_id = e.id
+                 WHERE ea.artist_id = $1 AND e.publish_state IN ('published','tbc') AND e.event_date IS NOT NULL)
+      SELECT count(*)::int AS total,
+             count(*) FILTER (WHERE event_date >= ${TODAY})::int AS upcoming,
+             count(DISTINCT venue_id)::int AS venues,
+             count(DISTINCT suburb)::int AS suburbs,
+             min(event_date)::text AS first_seen,
+             round(100.0 * count(*) FILTER (WHERE is_free) / NULLIF(count(*) FILTER (WHERE is_free IS NOT NULL), 0))::int AS free_share,
+             (SELECT trim(to_char(event_date, 'Day')) FROM g GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1) AS top_weekday,
+             (SELECT start_time::text FROM g WHERE start_time IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1) AS usual_start
+      FROM g`, [artist.id]),
+    query<ArtistRef & { shared: number }>(`
+      SELECT a.slug, a.name, count(*)::int AS shared FROM event_artists me
+      JOIN event_artists other ON other.event_id = me.event_id AND other.artist_id <> me.artist_id
+      JOIN artists a ON a.id = other.artist_id
+      JOIN events e ON e.id = me.event_id AND e.publish_state IN ('published','tbc')
+      WHERE me.artist_id = $1 GROUP BY a.slug, a.name ORDER BY shared DESC, a.name LIMIT 12`, [artist.id]),
+    query<{ slug: string; name: string; suburb: string; gigs: number }>(`
+      SELECT v.slug, v.name, v.suburb, count(*)::int AS gigs FROM event_artists ea
+      JOIN events e ON e.id = ea.event_id AND e.publish_state IN ('published','tbc')
+      JOIN venues v ON v.id = e.venue_id
+      WHERE ea.artist_id = $1 GROUP BY v.slug, v.name, v.suburb ORDER BY gigs DESC, v.name`, [artist.id]),
+  ]);
+  return { artist, media, stats: stats!, billedWith, venues };
+}
+
+export async function listArtists(): Promise<(ArtistRef & { next_date: string | null; upcoming: number })[]> {
+  return query(`
+    SELECT a.slug, a.name, min(e.event_date) FILTER (WHERE e.event_date >= ${TODAY})::text AS next_date,
+           count(*) FILTER (WHERE e.event_date >= ${TODAY})::int AS upcoming
+    FROM artists a JOIN event_artists ea ON ea.artist_id = a.id
+    JOIN events e ON e.id = ea.event_id AND ${VISIBLE}
+    GROUP BY a.slug, a.name ORDER BY upcoming DESC, a.name`);
+}
+
+// ---- venues ------------------------------------------------------------------
+
+export type Venue = {
+  id: number;
+  slug: string;
+  name: string;
+  suburb: string;
+  address: string | null;
+  lat: number | null;
+  lng: number | null;
+  website: string | null;
+  instagram: string | null;
+  status: string;
+  notes: string | null;
+  updated_at: string;
+};
+
+async function getVenueById(id: number) {
+  return one<Venue>("SELECT * FROM venues WHERE id = $1", [id]);
+}
+
+export type VenueStats = {
+  next30: number;
+  tracked: number;
+  acts: number;
+  free_share: number | null;
+  usual_start: string | null;
+  nights: { day: string; n: number }[];
+};
+
+export async function getVenue(slug: string) {
+  const venue = await one<Venue>("SELECT * FROM venues WHERE slug = $1 AND status <> 'hidden'", [slug]);
+  if (!venue) return null;
+  const [stats, regulars, sources] = await Promise.all([
+    one<VenueStats>(`
+      WITH g AS (SELECT * FROM events e WHERE e.venue_id = $1 AND e.publish_state IN ('published','tbc')
+                 AND e.event_date IS NOT NULL)
+      SELECT count(*) FILTER (WHERE event_date >= ${TODAY} AND event_date < ${TODAY} + 30)::int AS next30,
+             count(*)::int AS tracked,
+             (SELECT count(DISTINCT ea.artist_id) FROM event_artists ea WHERE ea.event_id IN (SELECT id FROM g))::int AS acts,
+             round(100.0 * count(*) FILTER (WHERE is_free) / NULLIF(count(*) FILTER (WHERE is_free IS NOT NULL), 0))::int AS free_share,
+             (SELECT start_time::text FROM g WHERE start_time IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1) AS usual_start,
+             COALESCE((SELECT json_agg(json_build_object('day', d, 'n', n) ORDER BY dow) FROM (
+                 SELECT extract(isodow FROM event_date)::int AS dow, trim(to_char(event_date, 'Dy')) AS d, count(*)::int AS n
+                 FROM g GROUP BY 1, 2) x), '[]') AS nights
+      FROM g`, [venue.id]),
+    query<ArtistRef & { gigs: number }>(`
+      SELECT a.slug, a.name, count(*)::int AS gigs FROM events e
+      JOIN event_artists ea ON ea.event_id = e.id JOIN artists a ON a.id = ea.artist_id
+      WHERE e.venue_id = $1 AND e.publish_state IN ('published','tbc')
+      GROUP BY a.slug, a.name HAVING count(*) > 1 ORDER BY gigs DESC, a.name LIMIT 10`, [venue.id]),
+    query<{ url: string; kind: string; last_ok_at: string | null; status: string }>(`
+      SELECT url, kind, last_ok_at, status FROM sources
+      WHERE venue_id = $1 AND kind <> 'email' AND status <> 'disabled' ORDER BY trust DESC`, [venue.id]),
+  ]);
+  return { venue, stats: stats!, regulars, sources };
+}
+
+export async function listVenues(suburb?: string) {
+  const params: unknown[] = [];
+  let where = "v.status <> 'hidden'";
+  if (suburb) { params.push(suburb); where += ` AND lower(v.suburb) = lower($1)`; }
+  return query<{ slug: string; name: string; suburb: string; upcoming: number; next_date: string | null }>(`
+    SELECT v.slug, v.name, v.suburb,
+           count(e.id) FILTER (WHERE e.event_date >= ${TODAY})::int AS upcoming,
+           min(e.event_date) FILTER (WHERE e.event_date >= ${TODAY})::text AS next_date
+    FROM venues v LEFT JOIN events e ON e.venue_id = v.id AND ${VISIBLE}
+    WHERE ${where} GROUP BY v.slug, v.name, v.suburb ORDER BY upcoming DESC, v.name`, params);
+}
+
+// ---- areas, totals, search ---------------------------------------------------------
+
+export type Area = { slug: string; name: string; venues: number; upcoming: number };
+
+export async function listAreas(): Promise<Area[]> {
+  return query<Area>(`
+    SELECT lower(regexp_replace(v.suburb, '[^A-Za-z0-9]+', '-', 'g')) AS slug, v.suburb AS name,
+           count(DISTINCT v.id)::int AS venues,
+           count(e.id) FILTER (WHERE e.event_date >= ${TODAY})::int AS upcoming
+    FROM venues v LEFT JOIN events e ON e.venue_id = v.id AND ${VISIBLE}
+    WHERE v.status <> 'hidden' GROUP BY v.suburb ORDER BY upcoming DESC, v.suburb`);
+}
+
+export async function totals() {
+  return one<{ gigs: number; venues: number; acts: number; sources: number; last_checked: string | null }>(`
+    SELECT (SELECT count(*) FROM events e WHERE ${VISIBLE} AND e.event_date >= ${TODAY})::int AS gigs,
+           (SELECT count(DISTINCT e.venue_id) FROM events e WHERE ${VISIBLE} AND e.event_date >= ${TODAY})::int AS venues,
+           (SELECT count(DISTINCT ea.artist_id) FROM event_artists ea JOIN events e ON e.id = ea.event_id
+             WHERE ${VISIBLE} AND e.event_date >= ${TODAY})::int AS acts,
+           (SELECT count(*) FROM sources WHERE status IN ('ok','degraded'))::int AS sources,
+           GREATEST((SELECT max(last_fetched_at) FROM sources), (SELECT max(last_checked_at) FROM events))::date::text AS last_checked`);
+}
+
+export async function search(q: string) {
+  const like = `%${q.replace(/[%_]/g, "")}%`;
+  const [artists, venues] = await Promise.all([
+    query<ArtistRef>(`SELECT slug, name FROM artists WHERE name ILIKE $1 OR name_key % lower($2)
+                      ORDER BY similarity(name_key, lower($2)) DESC LIMIT 20`, [like, q]),
+    query<{ slug: string; name: string; suburb: string }>(
+      `SELECT slug, name, suburb FROM venues WHERE status <> 'hidden' AND (name ILIKE $1 OR suburb ILIKE $1)
+       ORDER BY name LIMIT 20`, [like]),
+  ]);
+  return { artists, venues };
+}
+
+export async function sitemapRows() {
+  return query<{ path: string; updated_at: string }>(`
+    SELECT '/gigs/' || e.slug AS path, to_char(e.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS updated_at FROM events e
+      WHERE e.publish_state IN ('published','tbc') AND e.status = 'scheduled'
+        AND (e.event_date IS NULL OR e.event_date >= ${TODAY} - 60)
+    UNION ALL
+    SELECT '/artists/' || a.slug, to_char(a.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM artists a
+      WHERE EXISTS (SELECT 1 FROM event_artists ea JOIN events e ON e.id = ea.event_id
+                    WHERE ea.artist_id = a.id AND e.publish_state IN ('published','tbc'))
+    UNION ALL
+    SELECT '/venues/' || v.slug, to_char(v.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM venues v WHERE v.status <> 'hidden'`);
+}
