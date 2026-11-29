@@ -196,7 +196,7 @@ export default function GigBrowser({
       <p className="count" aria-live="polite">
         {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
         {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
-        {genre ? `, ${genreOf(genre)!.label.toLowerCase()}` : ""}
+        {genre ? `, ${genreOf(genre)!.label}` : ""}
         {area ? ` in ${AREAS.find((a) => a.key === area)!.label}` : ""}{free ? ", free entry" : ""}
       </p>
 

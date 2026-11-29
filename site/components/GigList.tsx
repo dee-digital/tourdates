@@ -6,7 +6,7 @@ import { headline, shortBlurb, shortEntry } from "@/lib/gigview";
 
 /** One gig: who's playing first, then what kind of act, then where. Real links throughout for crawlers. */
 function genreLine(keys: string[]): string {
-  return keys.slice(0, 2).map((k) => genre(k)?.short).filter(Boolean).join(", ");
+  return keys.slice(0, 3).map((k) => genre(k)?.short).filter(Boolean).join(", ");
 }
 
 export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean; showDate?: boolean }) {
