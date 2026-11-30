@@ -1,4 +1,4 @@
-import { Pool, types } from "pg";
+import { Client, Pool, types } from "pg";
 
 // Keep DATE, TIME and NUMERIC as plain values: a gig on 11 Dec must never
 // shift to 10 Dec because the server runs in UTC.
@@ -25,11 +25,30 @@ function pool(): Pool {
 const buildingWithoutDb =
   process.env.NEXT_PHASE === "phase-production-build" && !process.env.DATABASE_URL;
 
+// Cloudflare Workers can't reuse a connection across requests (the next request
+// fails), so there each query gets its own short-lived connection. Vercel, Docker
+// and local dev keep the shared pool.
+const onWorkers =
+  typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+
+async function workersQuery(sql: string, params: unknown[]) {
+  const client = new Client({
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+  });
+  await client.connect();
+  try {
+    return await client.query(sql, params);
+  } finally {
+    await client.end().catch(() => {});
+  }
+}
+
 export async function query<T>(sql: string, params: unknown[] = []): Promise<T[]> {
   // A build without a database still succeeds; pages fill in on first request
   // or when the pipeline calls /api/revalidate.
   if (buildingWithoutDb) return [];
-  const res = await pool().query(sql, params);
+  const res = onWorkers ? await workersQuery(sql, params) : await pool().query(sql, params);
   return res.rows as T[];
 }
 
