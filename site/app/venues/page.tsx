@@ -27,7 +27,7 @@ export default async function VenuesPage() {
         <p className="lede">{venues.length} venues{regions.length === 1 && regions[0].tagline ? `, ${regions[0].tagline}` : ""}.</p>
       </div>
       <VenueMap pins={pins} height={460}
-        title="Every venue we track. Orange has gigs coming up, grey doesn\u2019t list any online. A number is how many venues are grouped there \u2014 zoom in to split them." />
+        title="Every venue we track. Orange has gigs coming up, grey doesn’t list any online. A number is how many venues are grouped there — zoom in to split them." />
       {regions.map((r) => {
         const list = venues.filter((v) => v.region_slug === r.slug);
         return (
