@@ -84,16 +84,23 @@ def load_venues(conn, path: Path, region_id: int) -> dict[str, dict]:
                 p = urlparse(gig_page)
                 website = f"{p.scheme}://{p.netloc}/"
             instagram = (r.get("instagram") or "").strip().lstrip("@").lower() or None
-            v = conn.execute("""INSERT INTO venues (slug, name, suburb, region_id, website, instagram, notes)
-                                VALUES (%s,%s,%s,%s,%s,%s,%s)
+            num = lambda k: float(r[k]) if (r.get(k) or "").strip() else None
+            v = conn.execute("""INSERT INTO venues (slug, name, suburb, region_id, address, postcode, lat, lng,
+                                                    website, instagram, notes)
+                                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                                 ON CONFLICT (slug) DO UPDATE SET name=EXCLUDED.name, suburb=EXCLUDED.suburb,
                                   region_id=EXCLUDED.region_id,
+                                  address=COALESCE(EXCLUDED.address, venues.address),
+                                  postcode=COALESCE(EXCLUDED.postcode, venues.postcode),
+                                  lat=COALESCE(EXCLUDED.lat, venues.lat),
+                                  lng=COALESCE(EXCLUDED.lng, venues.lng),
                                   website=COALESCE(EXCLUDED.website, venues.website),
                                   instagram=COALESCE(EXCLUDED.instagram, venues.instagram),
                                   notes=EXCLUDED.notes, updated_at=now()
                                 RETURNING *""",
                              (slugify(r["name"]), r["name"].strip(), r["suburb"].strip(), region_id,
-                              website, instagram, r.get("notes") or None)).fetchone()
+                              (r.get("address") or "").strip() or None, (r.get("postcode") or "").strip() or None,
+                              num("lat"), num("lng"), website, instagram, r.get("notes") or None)).fetchone()
             venues[r["name"].strip()] = v
             method = (r.get("fetch_method") or "http").strip()
             if gig_page and method in ("http", "browser"):

@@ -88,6 +88,8 @@ CREATE TABLE IF NOT EXISTS artists (
 );
 -- Our fixed genre keys for the site filter (see pipeline/tourdates/genres.py);
 -- `genres` above keeps the raw labels from Spotify.
+-- Postal code, for the venue's address in structured data (Google's event results want a full address).
+ALTER TABLE venues ADD COLUMN IF NOT EXISTS postcode TEXT;
 ALTER TABLE artists ADD COLUMN IF NOT EXISTS genre_keys TEXT[] NOT NULL DEFAULT '{}';
 CREATE INDEX IF NOT EXISTS artists_genre_keys ON artists USING gin (genre_keys);
 CREATE INDEX IF NOT EXISTS artists_name_key_trgm ON artists USING gin (name_key gin_trgm_ops);

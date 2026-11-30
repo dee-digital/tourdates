@@ -4,12 +4,13 @@ import { genre } from "./genres";
 
 type Json = Record<string, unknown>;
 
-export function venueAddress(v: Pick<Venue, "address" | "suburb">): Json {
+export function venueAddress(v: Pick<Venue, "address" | "postcode" | "suburb">): Json {
   return {
     "@type": "PostalAddress",
     ...(v.address ? { streetAddress: v.address } : {}),
     addressLocality: v.suburb,
     addressRegion: "NSW",
+    ...(v.postcode ? { postalCode: v.postcode } : {}),
     addressCountry: "AU",
   };
 }
@@ -25,7 +26,7 @@ export function venueLd(v: Venue, events: Gig[] = []): Json {
     address: venueAddress(v),
     ...(v.lat && v.lng ? { geo: { "@type": "GeoCoordinates", latitude: v.lat, longitude: v.lng } } : {}),
     ...(sameAs.length ? { sameAs } : {}),
-    ...(events.length ? { event: events.slice(0, 20).map((g) => eventLd(g, { compact: true })) } : {}),
+    ...(events.length ? { event: events.slice(0, 20).map((g) => eventLd(g, { compact: true, venue: v })) } : {}),
   };
 }
 
@@ -53,6 +54,9 @@ export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; perfor
         priceCurrency: "AUD",
         ...(g.is_free ? { price: 0 } : g.price_min !== null ? { price: g.price_min } : {}),
         url: g.ticket_url || `${SITE_URL}/gigs/${g.slug}`,
+        availability: "https://schema.org/InStock",
+        // We don't know when tickets went on sale, so we use when we first listed the gig.
+        validFrom: (g.first_seen_at ?? "").slice(0, 10) || undefined,
       }
     : undefined;
   return {
@@ -66,12 +70,18 @@ export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; perfor
     ...(g.doors_time ? { doorTime: isoDateTime(g.event_date, g.doors_time) } : {}),
     eventStatus: `https://schema.org/${status}`,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    image: [`${SITE_URL}/gigs/${g.slug}/card.png`],
     location: {
       "@type": "MusicVenue",
+      "@id": `${SITE_URL}/venues/${g.venue_slug}#venue`,
       name: g.venue_name,
       url: `${SITE_URL}/venues/${g.venue_slug}`,
-      address: venueAddress(opts.venue ?? { address: null, suburb: g.suburb }),
+      address: venueAddress(opts.venue ?? { address: null, postcode: null, suburb: g.suburb }),
+      ...(opts.venue?.lat && opts.venue?.lng
+        ? { geo: { "@type": "GeoCoordinates", latitude: opts.venue.lat, longitude: opts.venue.lng } } : {}),
     },
+    // The venue runs the gig unless a listing says otherwise.
+    organizer: { "@type": "Organization", name: g.venue_name, url: `${SITE_URL}/venues/${g.venue_slug}` },
     ...(performers.length ? { performer: performers } : {}),
     ...(g.is_free !== null ? { isAccessibleForFree: g.is_free } : {}),
     ...(offers ? { offers } : {}),
@@ -135,4 +145,31 @@ export function itemListLd(name: string, gigs: Gig[]): Json {
       "@type": "ListItem", position: i + 1, url: `${SITE_URL}/gigs/${g.slug}`,
     })),
   };
+}
+
+/** The site itself: helps Google tie pages together and show a sitelinks search box. */
+export function siteLd(name: string, description: string): Json[] {
+  const org = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#org`,
+    name: "tourdates.info",
+    url: SITE_URL,
+    description,
+  };
+  return [org, {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name,
+    url: SITE_URL,
+    description,
+    publisher: { "@id": `${SITE_URL}/#org` },
+    inLanguage: "en-AU",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  }];
 }

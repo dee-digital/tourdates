@@ -1,6 +1,8 @@
 import Link from "next/link";
 import RegionGuide from "@/components/RegionGuide";
-import { defaultRegion, liveRegions, regionPath } from "@/lib/regions";
+import { defaultRegion, liveRegions, regionPath, coverage } from "@/lib/regions";
+import { JsonLd } from "@/components/Chrome";
+import { siteLd } from "@/lib/jsonld";
 
 export const revalidate = 3600;
 
@@ -11,6 +13,8 @@ export default async function Home() {
   const others = regions.filter((r) => r.slug !== region.slug);
   return (
     <main className="wrap home">
+      <JsonLd data={siteLd(`Live music and gigs ${coverage(regions, false)}`,
+        `Every gig ${coverage(regions)} in one place, checked weekly against the venues\u2019 own listings.`)} />
       <RegionGuide
         region={region}
         heading={

@@ -1,53 +1,53 @@
-name,suburb,difficulty,gig_page,fetch_method,notes
-7th Day Brewery,Brookvale,hard,https://7thdaybrewery.com.au/gigs,http,"Wix page: loose text, some lineups only in poster images, no years, a date that doesn't match its weekday"
-Bucketty's Brewing Co,Brookvale,medium,https://www.buckettys.com.au/events,browser,"Clean cards with times, Instagram handles and bios; loads with JavaScript"
-Felons Barrel Room,Manly,easy,https://felonsbrewingco.com.au/pages/felons-barrel-room,http,Card list with one page per event; no years on dates
-Dee Why RSL,Dee Why,easy,https://deewhyrsl.com.au/whats-on/,http,"Clean list with dates, times, prices and a page per show"
-Avalon Beach RSL,Avalon Beach,medium,https://songkick.com/venues/119219-avalon-beach-rsl-club,http,Ticketed shows on Moshtix; club's own listing not checked yet
-Harbord Diggers,Freshwater,easy,https://www.harborddiggers.com.au/weekly-activities/live-music,http,"Plain text, one month at a time, no years"
-Wings n Tins,Dee Why,hard,,instagram,"No gig page found; shows turn up on Humanitix, The Music and socials"
-Modus Operandi Brewing,Mona Vale,hard,,instagram,Live music Sat and Sun; no online lineup found
-Narrabeen Sands Hotel,Narrabeen,hard,,instagram,No online lineup found
-Felons Manly,Manly,easy,https://felonsbrewingco.com.au/blogs/whats-on-manly/live-music-at-felons-manly,http,Weekly program; acts not named
-Hotel Steyne (Moonshine Bar),Manly,medium,https://hotelsteyne.com.au/whats-on/,http,What's-on page with regular nights and ticketed shows
-New Brighton Hotel (Shark Bar),Manly,medium,,instagram,Live music and DJs Fri–Sat; occasional ticketed touring shows
-Donny's Manly,Manly,hard,https://www.donnys.com.au/whatson,http,Only lists regular nights; acts not named
-Ivanhoe Hotel,Manly,hard,,instagram,Pub rock and funk bands on Saturdays; acts not named online
-Belgrave Cartel,Manly,hard,https://www.belgravecartel.com.au/,instagram,Live music Wednesdays; acts not named online
-4 Pines Manly,Manly,hard,,instagram,"Jazz, Jugs & Jams on Thursdays; acts not named online"
-55 North,Manly,medium,https://55north.com.au/events/,http,DJ afternoons Thu–Sat
-Henry G's Wine Parlour,Manly,medium,https://www.henrygs.com.au/whatson,http,Live pianist Fri–Sat
-In Situ Bar & Restaurant,Manly,hard,,email,Lineups only sent by email
-Manly Pavilion,Manly,hard,,instagram,Bands and DJs on Saturday nights
-The Hold,Manly,hard,,instagram,Live music Tuesdays; acts not named online
-Shore Beach Club,Manly,hard,,instagram,DJs on weekends
-"Boilerhouse, Q Station",Manly,medium,https://qstation.com.au/whats-on/,http,Afternoon live music and jazz nights
-Bombies (Harbord Hotel rooftop),Freshwater,medium,https://bombies.com.au/whats-on/,browser,Ticketed shows and NYE; homepage showed stale gigs with no year
-Harbord Hotel (main bar),Freshwater,medium,https://www.eventbrite.com/o/harbord-hotel-108548863121,http,Free local gigs; ticketed shows on Eventbrite
-Noble Craft Distillers (Rossco's Bar),Brookvale,easy,https://www.trybooking.com/eventlist/futureproof,http,Free gigs; each a TryBooking event with the act named
-Manly Leagues Club,Brookvale,,,http,Not checked yet
-LABEL.,Brookvale,medium,https://events.humanitix.com/label-presents-matroda-us,http,Club nights ticketed on Humanitix
-Freshie Clubhouse (Freshwater Brewing Co),Brookvale,,,instagram,Open; relaunched as Freshie Clubhouse in mid-2026
-Nomad Brewing,Brookvale,medium,https://untappd.com/v/nomad-brewing-co-and-transit-lounge-bar/2010178,http,Gigs on Untappd with act names
-Dad & Dave's Brewing,Brookvale,hard,,instagram,Weekend live music; directories stale
-Dee Why Hotel,Dee Why,,,instagram,Not checked yet
-The Beach Club Collaroy,Collaroy,,,instagram,Free live music Fri–Sun. Not checked yet
-The Mona Vale Hotel (The Mona),Mona Vale,,,instagram,Not checked yet
-Pittwater RSL,Mona Vale,medium,https://www.pittwaterrsl.com.au/specialevents,http,Dates but no times or prices
-The Newport,Newport,,,instagram,Not checked yet
-Avalon Beach SLSC (Bangalley Bar),Avalon Beach,hard,,instagram,Sunday Sessions announced on social media
-Avalon Bowling Club,Avalon Beach,medium,https://www.pittwateronlinenews.com/events-in-sydney.php,http,Monthly lineups in Pittwater Online News
-Glen Street Theatre,Belrose,easy,https://www.northernbeaches.nsw.gov.au/things-to-do/whats-on/event-calendar/glen-street-theatre-events,http,Council-run theatre
-Evergreen Music Studios,Brookvale,easy,https://events.humanitix.com/mingusbythebrook,http,Ticketed Tea By The Brook gigs on TryBooking and Humanitix
-The Waterfront Cafe & General Store (Co-Op Club),Church Point,medium,,instagram,Sunday afternoon gigs; found via allevents.in
-The Yorkshire Rose,Avalon Beach,medium,,instagram,Sunday sessions; found via allevents.in
-The Shack Live Music Club,Warriewood,medium,,instagram,First Saturday of each month at Ted Blackwood Youth & Community Centre; found via allevents.in
-Manly Wharf Hotel,Manly,hard,,instagram,"Live music Tue–Thu, DJs on weekends; acts not named online"
-Little Pearl,Manly,medium,https://littlepearlbar.com/whats-on/,http,Live music; listed in the Hello Manly guide
-Manly 16ft Skiff Club,Manly,hard,,instagram,DJs and live acoustic music; acts not named online
-The Manly Club,Manly,hard,,instagram,Jazz jam on the last Sunday of each month
-Racquet Club Elanora Heights,Elanora Heights,hard,,instagram,Friday live music from 6pm; acts not named online
-Mrs Robertson's Wine Bar,Newport,hard,,instagram,Sunday music from 5.30pm
-Hang 10 Distillery,Warriewood,hard,,instagram,Live music Saturdays
-Surfboat Brewery,Warriewood,hard,,instagram,Live music; no schedule online
-"The Gopher (Basement Bar)",Manly,easy,https://www.gophermanly.com.au/,http,"Irish bar with a live music basement, 40 The Corso; Instagram @gophermanly. What's On lists day and date without the year. Weekly: Wed solo acoustic (Jay Parrino), Thu Rockaoke (skip, karaoke). Fri/Sat early acoustic + late covers bands. Program ran to 26 Nov 2026; check weekly for new dates"
+name,suburb,address,postcode,lat,lng,difficulty,gig_page,fetch_method,notes
+7th Day Brewery,Brookvale,"Unit 14, 9 Powells Road",2100,-33.7668139,151.2727492,hard,https://7thdaybrewery.com.au/gigs,http,"Wix page: loose text, some lineups only in poster images, no years, a date that doesn't match its weekday"
+Bucketty's Brewing Co,Brookvale,26 Orchard Road,2100,-33.7657252,151.2733211,medium,https://www.buckettys.com.au/events,browser,"Clean cards with times, Instagram handles and bios; loads with JavaScript"
+Felons Barrel Room,Manly,"Manly Wharf, East Esplanade",2095,-33.8001254,151.2847184,easy,https://felonsbrewingco.com.au/pages/felons-barrel-room,http,Card list with one page per event; no years on dates
+Dee Why RSL,Dee Why,932 Pittwater Road,2099,-33.7503405,151.2902518,easy,https://deewhyrsl.com.au/whats-on/,http,"Clean list with dates, times, prices and a page per show"
+Avalon Beach RSL,Avalon Beach,1 Bowling Green Lane,2107,-33.6352235,151.3284821,medium,https://songkick.com/venues/119219-avalon-beach-rsl-club,http,Ticketed shows on Moshtix; club's own listing not checked yet
+Harbord Diggers,Freshwater,88 Evans Street,2096,-33.7792145,151.2929451,easy,https://www.harborddiggers.com.au/weekly-activities/live-music,http,"Plain text, one month at a time, no years"
+Wings n Tins,Dee Why,3/866 Pittwater Road,2099,-33.7537453,151.2854690,hard,,instagram,"No gig page found; shows turn up on Humanitix, The Music and socials"
+Modus Operandi Brewing,Mona Vale,14 Harkeith Street,2103,-33.6758730,151.3062150,hard,,instagram,Live music Sat and Sun; no online lineup found
+Narrabeen Sands Hotel,Narrabeen,1260 Pittwater Road,2101,-33.7184883,151.2982135,hard,,instagram,No online lineup found
+Felons Manly,Manly,"Manly Wharf, East Esplanade",2095,-33.8001816,151.2851604,easy,https://felonsbrewingco.com.au/blogs/whats-on-manly/live-music-at-felons-manly,http,Weekly program; acts not named
+Hotel Steyne (Moonshine Bar),Manly,75 The Corso,2095,-33.7969612,151.2876794,medium,https://hotelsteyne.com.au/whats-on/,http,What's-on page with regular nights and ticketed shows
+New Brighton Hotel (Shark Bar),Manly,71 The Corso,2095,-33.7973250,151.2872250,medium,,instagram,Live music and DJs Fri–Sat; occasional ticketed touring shows
+Donny's Manly,Manly,7 Market Lane,2095,-33.7973591,151.2860949,hard,https://www.donnys.com.au/whatson,http,Only lists regular nights; acts not named
+Ivanhoe Hotel,Manly,27 The Corso,2095,-33.7980055,151.2861483,hard,,instagram,Pub rock and funk bands on Saturdays; acts not named online
+Belgrave Cartel,Manly,6 Belgrave Street,2095,-33.7975871,151.2851747,hard,https://www.belgravecartel.com.au/,instagram,Live music Wednesdays; acts not named online
+4 Pines Manly,Manly,"Unit 29, 43-45 East Esplanade",2095,-33.7995123,151.2853739,hard,,instagram,"Jazz, Jugs & Jams on Thursdays; acts not named online"
+55 North,Manly,55 North Steyne,2095,-33.7953549,151.2871769,medium,https://55north.com.au/events/,http,DJ afternoons Thu–Sat
+Henry G's Wine Parlour,Manly,11 The Corso,2095,-33.7982756,151.2855050,medium,https://www.henrygs.com.au/whatson,http,Live pianist Fri–Sat
+In Situ Bar & Restaurant,Manly,1/18 Sydney Road,2095,-33.7970238,151.2867737,hard,,email,Lineups only sent by email
+Manly Pavilion,Manly,West Esplanade,2095,-33.7993876,151.2808047,hard,,instagram,Bands and DJs on Saturday nights
+The Hold,Manly,24 Sydney Road,2095,-33.7970619,151.2866507,hard,,instagram,Live music Tuesdays; acts not named online
+Shore Beach Club,Manly,"Level 1, 36-38 South Steyne",2095,-33.7974864,151.2881945,hard,,instagram,DJs on weekends
+"Boilerhouse, Q Station",Manly,1 North Head Scenic Drive,2095,-33.8155907,151.2869008,medium,https://qstation.com.au/whats-on/,http,Afternoon live music and jazz nights
+Bombies (Harbord Hotel rooftop),Freshwater,"Level 1, 29 Moore Road",2096,-33.7804859,151.2876005,medium,https://bombies.com.au/whats-on/,browser,Ticketed shows and NYE; homepage showed stale gigs with no year
+Harbord Hotel (main bar),Freshwater,29 Moore Road,2096,-33.7804412,151.2876739,medium,https://www.eventbrite.com/o/harbord-hotel-108548863121,http,Free local gigs; ticketed shows on Eventbrite
+Noble Craft Distillers (Rossco's Bar),Brookvale,39 Sydenham Road,2100,-33.7644382,151.2759450,easy,https://www.trybooking.com/eventlist/futureproof,http,Free gigs; each a TryBooking event with the act named
+Manly Leagues Club,Brookvale,563 Pittwater Road,2100,-33.7599023,151.2777478,,,http,Not checked yet
+LABEL.,Brookvale,"Level 1, 642 Pittwater Road",2100,-33.7646538,151.2714295,medium,https://events.humanitix.com/label-presents-matroda-us,http,Club nights ticketed on Humanitix
+Freshie Clubhouse (Freshwater Brewing Co),Brookvale,4 Powells Road,2100,-33.7662517,151.2735033,,,instagram,Open; relaunched as Freshie Clubhouse in mid-2026
+Nomad Brewing,Brookvale,5 Sydenham Road,2100,-33.7638134,151.2724100,medium,https://untappd.com/v/nomad-brewing-co-and-transit-lounge-bar/2010178,http,Gigs on Untappd with act names
+Dad & Dave's Brewing,Brookvale,45 Mitchell Road,2100,-33.7660591,151.2743232,hard,,instagram,Weekend live music; directories stale
+Dee Why Hotel,Dee Why,834 Pittwater Road,2099,-33.7551493,151.2841749,,,instagram,Not checked yet
+The Beach Club Collaroy,Collaroy,1058 Pittwater Road,2097,-33.7318417,151.3013177,,,instagram,Free live music Fri–Sun. Not checked yet
+The Mona Vale Hotel (The Mona),Mona Vale,2 Park Street,2103,-33.6764488,151.3057250,,,instagram,Not checked yet
+Pittwater RSL,Mona Vale,82 Mona Vale Road,2103,-33.6782391,151.2926918,medium,https://www.pittwaterrsl.com.au/specialevents,http,Dates but no times or prices
+The Newport,Newport,2 Kalinya Street,2106,-33.6604484,151.3089709,,,instagram,Not checked yet
+Avalon Beach SLSC (Bangalley Bar),Avalon Beach,558A Barrenjoey Road,2107,-33.6358583,151.3314626,hard,,instagram,Sunday Sessions announced on social media
+Avalon Bowling Club,Avalon Beach,4 Bowling Green Lane,2107,-33.6347367,151.3276377,medium,https://www.pittwateronlinenews.com/events-in-sydney.php,http,Monthly lineups in Pittwater Online News
+Glen Street Theatre,Frenchs Forest,Cnr Glen Street and Blackbutts Road,2086,-33.7402430,151.2103040,easy,https://www.northernbeaches.nsw.gov.au/things-to-do/whats-on/event-calendar/glen-street-theatre-events,http,Council-run theatre
+Evergreen Music Studios,Brookvale,"Unit 11a, 9-13 Winbourne Road",2100,-33.7650070,151.2772979,easy,https://events.humanitix.com/mingusbythebrook,http,Ticketed Tea By The Brook gigs on TryBooking and Humanitix
+The Waterfront Cafe & General Store (Co-Op Club),Church Point,1860 Pittwater Road,2105,-33.6446416,151.2840928,medium,,instagram,Sunday afternoon gigs; found via allevents.in
+The Yorkshire Rose,Avalon Beach,48 Old Barrenjoey Road,2107,-33.6375665,151.3286921,medium,,instagram,Sunday sessions; found via allevents.in
+The Shack Live Music Club,Warriewood,"Ted Blackwood Hall, Jacksons Road",2102,-33.6971526,151.2988038,medium,,instagram,First Saturday of each month at Ted Blackwood Youth & Community Centre; found via allevents.in
+Manly Wharf Hotel,Manly,"Manly Wharf, East Esplanade",2095,-33.8001250,151.2857210,hard,,instagram,"Live music Tue–Thu, DJs on weekends; acts not named online"
+Little Pearl,Manly,8/13 South Steyne,2095,-33.7993337,151.2894756,medium,https://littlepearlbar.com/whats-on/,http,Live music; listed in the Hello Manly guide
+Manly 16ft Skiff Club,Manly,Cnr East Esplanade and Stuart Street,2095,-33.8033113,151.2849729,hard,,instagram,DJs and live acoustic music; acts not named online
+The Manly Club,Manly,1 West Promenade,2095,-33.7980077,151.2838337,hard,,instagram,Jazz jam on the last Sunday of each month
+Racquet Club Elanora Heights,Elanora Heights,50 Kalang Road,2101,-33.6956889,151.2796075,hard,,instagram,Friday live music from 6pm; acts not named online
+Mrs Robertson's Wine Bar,Newport,"Shop 8, 29 Foamcrest Avenue",2106,-33.6544935,151.3194820,hard,,instagram,Sunday music from 5.30pm
+Hang 10 Distillery,Warriewood,"Unit 48, 5 Ponderosa Parade",2102,-33.6790770,151.2892728,hard,,instagram,Live music Saturdays
+Surfboat Brewery,Warriewood,"Unit 23, 14 Jubilee Avenue",2102,-33.6780127,151.2874828,hard,,instagram,Live music; no schedule online
+The Gopher (Basement Bar),Manly,40 The Corso,2095,-33.7985349,151.2859246,easy,https://www.gophermanly.com.au/,http,"Irish bar with a live music basement, 40 The Corso; Instagram @gophermanly. What's On lists day and date without the year. Weekly: Wed solo acoustic (Jay Parrino), Thu Rockaoke (skip, karaoke). Fri/Sat early acoustic + late covers bands. Program ran to 26 Nov 2026; check weekly for new dates"

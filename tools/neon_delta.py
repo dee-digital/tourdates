@@ -33,9 +33,21 @@ R = lambda slug: f"(SELECT id FROM regions WHERE slug={q(slug)})"
 rows = c.execute("SELECT v.*, r.slug AS rslug FROM venues v LEFT JOIN regions r ON r.id = v.region_id ORDER BY v.id").fetchall()
 new_v = [r for r in rows if r["slug"] not in kv]
 if new_v:
-    out.append("INSERT INTO venues (slug,name,suburb,region_id,website,instagram,notes) VALUES " + ",".join(
-        f"({q(r['slug'])},{q(r['name'])},{q(r['suburb'])},{R(r['rslug'])},{q(r['website'])},{q(r['instagram'])},{q(r['notes'])})"
-        for r in new_v) + " ON CONFLICT (slug) DO NOTHING")
+    out.append("INSERT INTO venues (slug,name,suburb,region_id,address,postcode,lat,lng,website,instagram,notes) VALUES "
+        + ",".join(f"({q(r['slug'])},{q(r['name'])},{q(r['suburb'])},{R(r['rslug'])},{q(r['address'])},{q(r['postcode'])},"
+                   f"{r['lat'] if r['lat'] is not None else 'NULL'},{r['lng'] if r['lng'] is not None else 'NULL'},"
+                   f"{q(r['website'])},{q(r['instagram'])},{q(r['notes'])})"
+                   for r in new_v) + " ON CONFLICT (slug) DO NOTHING")
+# Addresses and coordinates are research that can be corrected, so resync them every run.
+loc = [r for r in rows if r["address"]]
+if loc:
+    out.append("UPDATE venues v SET suburb=x.suburb, address=x.address, postcode=x.postcode, lat=x.lat, lng=x.lng FROM (VALUES "
+        + ",".join(f"({q(r['slug'])},{q(r['suburb'])},{q(r['address'])},{q(r['postcode'])},"
+                   f"{r['lat'] if r['lat'] is not None else 'NULL'}::double precision,"
+                   f"{r['lng'] if r['lng'] is not None else 'NULL'}::double precision)" for r in loc)
+        + ") AS x(slug,suburb,address,postcode,lat,lng) WHERE v.slug = x.slug AND "
+          "(v.address IS DISTINCT FROM x.address OR v.lat IS DISTINCT FROM x.lat OR v.suburb IS DISTINCT FROM x.suburb "
+          "OR v.postcode IS DISTINCT FROM x.postcode)")
 src = c.execute("SELECT s.*, v.slug AS vslug FROM sources s LEFT JOIN venues v ON v.id=s.venue_id ORDER BY s.id").fetchall()
 out.append("INSERT INTO sources (venue_id,kind,url,fetch_method,trust) VALUES " + ",".join(
     f"({V(s['vslug'])},{q(s['kind'])},{q(s['url'])},{q(s['fetch_method'])},{s['trust']})" for s in src)

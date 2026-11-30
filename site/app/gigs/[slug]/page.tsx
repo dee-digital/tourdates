@@ -36,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       entryLabel(g) ? `Entry: ${entryLabel(g)}.` : "",
     ].filter(Boolean).join(" "),
     alternates: { canonical: `/gigs/${g.slug}` },
+    openGraph: { images: [{ url: `/gigs/${g.slug}/card.png`, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image" },
     robots: g.status !== "scheduled" || g.region_status !== "live" ? { index: false, follow: true } : undefined,
   };
 }
@@ -57,7 +59,8 @@ export default async function GigPage({ params }: Props) {
     <main className="wrap">
       <JsonLd data={[
         eventLd(g, { venue: g.venue, performers: details.map((d) => d!.artist) }),
-        breadcrumbLd([{ name: g.venue_name, path: `/venues/${g.venue_slug}` }, { name: g.title, path: `/gigs/${g.slug}` }]),
+        breadcrumbLd([{ name: g.region_name, path: `/${g.city_slug}/${g.region_slug}` },
+          { name: g.venue_name, path: `/venues/${g.venue_slug}` }, { name: g.title, path: `/gigs/${g.slug}` }]),
       ]} />
       <Crumbs items={[{ name: g.region_name, path: `/${g.city_slug}/${g.region_slug}` }, { name: g.venue_name, path: `/venues/${g.venue_slug}` }, { name: g.title }]} />
 

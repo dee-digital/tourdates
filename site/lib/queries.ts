@@ -29,6 +29,7 @@ export type Gig = {
   suburb: string;
   last_checked_at: string;
   updated_at: string;
+  first_seen_at: string;
   blurb: string | null;
   source_count: number;
   artists: ArtistRef[];
@@ -43,7 +44,7 @@ export type Gig = {
 const GIG_SELECT = `
   SELECT e.slug, e.title, e.event_date, e.start_time, e.end_time, e.doors_time, e.entry_text,
          e.is_free, e.price_min, e.ticket_url, e.description, e.publish_state, e.status,
-         e.last_checked_at, e.updated_at,
+         e.last_checked_at, e.updated_at, e.first_seen_at,
          v.slug AS venue_slug, v.name AS venue_name, v.suburb,
          r.slug AS region_slug, r.name AS region_name, r.city_slug, r.status AS region_status,
          COALESCE(e.description, (SELECT a.bio FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
@@ -110,8 +111,8 @@ export type GigDetail = Gig & {
 };
 
 export async function getGig(slug: string): Promise<GigDetail | null> {
-  const gig = await one<Gig & { id: number; venue_id: number; confidence: number; first_seen_at: string }>(
-    `${GIG_SELECT.replace("SELECT e.slug", "SELECT e.id, e.venue_id, e.confidence, e.first_seen_at, e.slug")}
+  const gig = await one<Gig & { id: number; venue_id: number; confidence: number }>(
+    `${GIG_SELECT.replace("SELECT e.slug", "SELECT e.id, e.venue_id, e.confidence, e.slug")}
      WHERE e.slug = $1 AND (e.publish_state IN ('published','tbc') OR e.status <> 'scheduled')`, [slug]);
   if (!gig) return null;
   const [sources, venue] = await Promise.all([
@@ -205,6 +206,7 @@ export type Venue = {
   name: string;
   suburb: string;
   address: string | null;
+  postcode: string | null;
   lat: number | null;
   lng: number | null;
   website: string | null;
