@@ -48,7 +48,8 @@ export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; perfor
     url: `${SITE_URL}/artists/${a.slug}`,
     ...("instagram" in a ? { sameAs: artistSameAs(a as Artist) } : {}),
   }));
-  const offers = g.is_free || g.price_min !== null || g.ticket_url
+  // A gig that's ticketed but hasn't published a price still gets an offer, just without one.
+  const offers = g.is_free || g.price_min !== null || g.ticket_url || g.entry_text
     ? {
         "@type": "Offer",
         priceCurrency: "AUD",
@@ -85,7 +86,7 @@ export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; perfor
     ...(performers.length ? { performer: performers } : {}),
     ...(g.is_free !== null ? { isAccessibleForFree: g.is_free } : {}),
     ...(offers ? { offers } : {}),
-    ...(g.description && !opts.compact ? { description: g.description } : {}),
+    ...(!opts.compact && (g.description ?? g.blurb) ? { description: g.description ?? g.blurb } : {}),
   };
 }
 
