@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { regionPath, suburbPath } from "@/lib/regions";
+import VenueMap from "@/components/VenueMap";
 import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
 import { GigListFlat, GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, venueLd } from "@/lib/jsonld";
@@ -140,6 +141,14 @@ export default async function VenuePage({ params }: Props) {
               <div className="chips">
                 {regulars.map((a) => <Link key={a.slug} className="chip" href={`/artists/${a.slug}`}>{a.name}<small>{a.gigs}</small></Link>)}
               </div>
+            </section>
+          )}
+          {venue.lat !== null && venue.lng !== null && (
+            <section aria-labelledby="map" className="card stack map-card">
+              <h2 id="map" className="h2">Getting there</h2>
+              <VenueMap height={260} zoom={16}
+                pins={[{ slug: venue.slug, name: venue.name, suburb: venue.suburb, lat: venue.lat, lng: venue.lng }]} />
+              <p className="src">{[venue.address, venue.suburb, `NSW ${venue.postcode ?? ""}`.trim()].filter(Boolean).join(", ")}</p>
             </section>
           )}
           <section aria-labelledby="src" className="card stack">

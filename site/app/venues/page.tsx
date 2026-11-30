@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Crumbs } from "@/components/Chrome";
-import { listVenues } from "@/lib/queries";
+import { listVenues, mapPins } from "@/lib/queries";
+import VenueMap from "@/components/VenueMap";
 import { coverage, liveRegions, regionPath } from "@/lib/regions";
 import { shortDate } from "@/lib/format";
 
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function VenuesPage() {
-  const [venues, regions] = await Promise.all([listVenues(), liveRegions()]);
+  const [venues, regions, pins] = await Promise.all([listVenues(), liveRegions(), mapPins()]);
   return (
     <main className="wrap">
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "Venues" }]} />
@@ -25,6 +26,8 @@ export default async function VenuesPage() {
         <h1 className="title">Live music venues {coverage(regions, false)}</h1>
         <p className="lede">{venues.length} venues{regions.length === 1 && regions[0].tagline ? `, ${regions[0].tagline}` : ""}.</p>
       </div>
+      <VenueMap pins={pins} height={460}
+        title="Every venue we track. Orange has gigs coming up, grey doesn\u2019t list any online. A number is how many venues are grouped there \u2014 zoom in to split them." />
       {regions.map((r) => {
         const list = venues.filter((v) => v.region_slug === r.slug);
         return (

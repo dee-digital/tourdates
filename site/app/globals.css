@@ -1,3 +1,4 @@
+@import "leaflet/dist/leaflet.css";
 /* tourdates.info: light, warm and flat. Figtree throughout, light-weight headlines in sentence case,
    white and sand backgrounds, deep slate for ink, sunset orange as the accent (dark text on orange, never orange text on white). */
 :root {
@@ -250,3 +251,36 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 
 .region-pick { margin: 10px 0 0; font-size: 15px; color: var(--muted); }
 .h3 { font-size: 17px; font-weight: 700; margin: 0; }
+
+/* Venue map (Leaflet + OpenStreetMap) */
+.map-figure { margin: 0 0 8px; }
+.map { width: 100%; border: 1px solid var(--line); background: var(--sand); }
+.map-figure figcaption { margin-top: 8px; }
+.leaflet-container { font: inherit; background: var(--sand); }
+.pin-wrap { background: none; border: 0; }
+.pin { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  background: var(--sun); border: 2px solid var(--white); border-radius: 26px; color: var(--ink);
+  font-size: 12px; font-weight: 800; box-shadow: 0 1px 4px rgba(34,48,58,.35); }
+.pin.quiet { width: 15px; height: 15px; background: var(--muted); opacity: .75; margin: 5px; }
+.leaflet-marker-icon:hover .pin { background: var(--ink); color: var(--white); }
+.leaflet-popup-content-wrapper { border-radius: 0; box-shadow: 0 8px 24px rgba(34,48,58,.18); }
+.leaflet-popup-content { margin: 12px 16px; display: flex; flex-direction: column; gap: 2px; }
+.pop-name { font-size: 16px; font-weight: 700; }
+.pop-sub { color: var(--muted); font-size: 13px; }
+.pop-note { font-size: 13px; }
+.pop-n { font-size: 13px; font-weight: 700; color: var(--sea); }
+.leaflet-control-attribution { font-size: 10px; }
+/* From leaflet.markercluster's stylesheet: its zoom and spiderfy animations. */
+.leaflet-cluster-anim .leaflet-marker-icon, .leaflet-cluster-anim .leaflet-marker-shadow {
+  transition: transform .3s ease-out, opacity .3s ease-in; }
+.leaflet-cluster-spider-leg { transition: stroke-dashoffset .3s ease-out, stroke-opacity .3s ease-in; }
+
+.pin.cluster { width: 34px; height: 34px; border-radius: 34px; font-size: 14px; }
+.pin.cluster.quiet { width: 28px; height: 28px; margin: 3px; }
+.marker-cluster, .marker-cluster div { background: none; }
+.map-locked { cursor: pointer; }
+.map-locked::after { content: "Tap the map to move it"; position: absolute; inset: auto 0 0 0; z-index: 500;
+  padding: 7px 12px; background: rgba(34,48,58,.78); color: var(--white); font-size: 12px; font-weight: 600; text-align: center; }
+.map-figure { position: relative; }
+.map-card { padding-bottom: 20px; }
+.map-card .map-figure { margin-bottom: 0; }

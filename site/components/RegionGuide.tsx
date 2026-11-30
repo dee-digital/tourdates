@@ -3,17 +3,19 @@ import GigBrowser from "./GigBrowser";
 import { JsonLd } from "./Chrome";
 import { itemListLd } from "@/lib/jsonld";
 import { GENRES } from "@/lib/genres";
-import { genreCounts, listAreas, listVenues, upcomingGigs } from "@/lib/queries";
+import { genreCounts, listAreas, listVenues, mapPins, upcomingGigs } from "@/lib/queries";
+import VenueMap from "./VenueMap";
 import { type Region, regionPath, suburbPath } from "@/lib/regions";
 import { todaySydney } from "@/lib/format";
 
 /** One region's guide: gig browser plus venues, genres and suburbs. The home page and the region hub both use it. */
 export default async function RegionGuide({ region, heading }: { region: Region; heading: React.ReactNode }) {
-  const [gigs, venues, areas, genres] = await Promise.all([
+  const [gigs, venues, areas, genres, pins] = await Promise.all([
     upcomingGigs({ region: region.slug, days: 120 }),
     listVenues({ region: region.slug }),
     listAreas(region.slug),
     genreCounts(region.slug),
+    mapPins(region.slug),
   ]);
   const today = todaySydney();
   const week = gigs.filter((g) => g.event_date && g.event_date <= addDays(today, 6));
@@ -23,6 +25,10 @@ export default async function RegionGuide({ region, heading }: { region: Region;
       {heading}
       <GigBrowser gigs={gigs} today={today} initialWhen="week" showTonight zones={region.zones} />
       <div className="grid-2">
+        <section aria-labelledby="map" className="card stack map-card">
+          <h2 id="map" className="h2">Where they are</h2>
+          <VenueMap pins={pins} height={400} />
+        </section>
         <section aria-labelledby="venues" className="card stack">
           <h2 id="venues" className="h2">Venues with gigs coming up</h2>
           <div className="chips">
