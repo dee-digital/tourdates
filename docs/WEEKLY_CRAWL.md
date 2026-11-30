@@ -21,7 +21,14 @@ region's folder and venues; never touch another region's files.
    `pip install -e .` · `DATABASE_URL=… tourdates migrate` · `tourdates seed` (loads the CSVs as they stand).
 2. **Read every source.** For each venue in `db/seed/regions/REGION/venues.csv` with a `gig_page`, read the page
    (use a browser for `fetch_method=browser`, e.g. Bucketty's) and list every upcoming live music gig
-   exactly as written: date, time, acts, price. Also check the region's listings sites each week (below) and do
+   exactly as written: date, time, acts, price.
+   - `fetch_method=poster` (e.g. Dad & Dave's Brewing): the lineup is published as an image, not text, so a
+     scraper sees nothing. Fetch the page's `og:image` (or the image named in `notes`), open that image URL
+     directly and read the lineup off it. Opening the image URL also sidesteps any age gate on the page —
+     never click an age or consent gate on the reader's behalf. Posters usually cover one month and are
+     replaced near the end of it, so check the image URL's version each week: if it hasn't changed and its
+     last date has passed, the venue simply hasn't posted the next month yet. Treat anything you can't read
+     clearly as not listed, rather than guessing a name or time. Also check the region's listings sites each week (below) and do
    a web search for new gig listings in the region's main suburbs.
    - `northern-beaches`: https://www.pittwateronlinenews.com/events-in-sydney.php (Avalon Bowlo, Pittwater venues),
      https://allevents.in/mona-vale/music; search Manly, Dee Why, Brookvale, Avalon, Mona Vale, Newport.
