@@ -1,11 +1,11 @@
-"""Command line: `tourdates migrate | seed | crawl | enrich | genres | status`."""
+"""Command line: `tourdates migrate | seed | crawl | enrich | genres | bios | status`."""
 from __future__ import annotations
 
 import argparse
 import json
 import logging
 
-from . import crawl, db, genres, seed
+from . import bios, crawl, db, genres, seed
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--no-enrich", action="store_true")
     sub.add_parser("enrich", help="find websites, YouTube, Spotify for artists")
     sub.add_parser("genres", help="give every artist a genre for the filter")
+    sub.add_parser("bios", help="give every artist a sourced description")
     sub.add_parser("status", help="source health and publish counts")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -38,6 +39,8 @@ def main(argv: list[str] | None = None) -> None:
             result = {"enriched": crawl.enrich_due_artists(conn)}
         elif args.cmd == "genres":
             result = genres.assign(conn)
+        elif args.cmd == "bios":
+            result = bios.assign(conn)
         else:
             result = {
                 "sources": conn.execute("SELECT status, count(*) AS n FROM sources GROUP BY status").fetchall(),

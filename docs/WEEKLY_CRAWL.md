@@ -45,8 +45,17 @@ region's folder and venues; never touch another region's files.
    set `basis` to `listing`, `web`, `known`, `venue` or `bill` (a guess from the rest of the bill). If you can't
    tell, leave it out: `tourdates seed` falls back to keywords, then the bill, then the venue's usual genre.
    Fix any earlier guess that this week's research proves wrong.
+   **Bios:** every new act also needs a line in `db/seed/artist_bios.csv` (`artist,bio,source,basis`).
+   One or two plain sentences saying who they are, and never written from imagination. Look for the act's
+   own site, Instagram, Spotify or Bandcamp first; failing that a label, festival or reference page. Put the
+   page you used in `source` and set `basis` to `web`. If the venue's blurb is the only thing written about
+   them, leave the row out: `tourdates bios` keeps the venue's words by itself. If you find nothing at all,
+   leave the row out too and it falls back to a line built from the gigs we already hold. Never pad a bio
+   with detail you didn't read somewhere, and never carry over a venue's scheduling note ("Headliner",
+   "Original set", "Solo acoustic session") as a description - those are dropped on purpose.
 4. **Load into Neon.**
-   - Re-create the local DB and `tourdates seed` again (it loads every region, which the delta needs).
+   - Re-create the local DB and `tourdates seed` again (it loads every region, which the delta needs),
+     then `tourdates genres` and `tourdates bios` so new acts carry a genre and a description.
    - Query Neon for existing slugs (SQL in the docstring of `tools/neon_delta.py`), save as JSON,
      run `python3 tools/neon_delta.py slugs.json`, and execute the statements in `/tmp/delta.json`
      with `run_sql_transaction`, in order. They only insert what's missing (plus a genre resync for artists).

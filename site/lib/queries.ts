@@ -138,6 +138,10 @@ export type Artist = {
   spotify_artist_id: string | null;
   youtube_channel_id: string | null;
   bio: string | null;
+  /** Where the bio came from: a page we read (web), the venue's own listing (venue),
+      or built from the gigs we hold (site). See pipeline/tourdates/bios.py. */
+  bio_source: string | null;
+  bio_basis: "web" | "venue" | "site" | null;
   hometown: string | null;
   genres: string[];
   genre_keys: string[];

@@ -90,6 +90,15 @@ if all_genres:
     out.append("UPDATE artists a SET genre_keys = v.k::text[] FROM (VALUES " + ",".join(
         f"({q(r['slug'])},{q('{' + ','.join(r['genre_keys']) + '}')})" for r in all_genres)
         + ") AS v(slug, k) WHERE a.slug = v.slug AND a.genre_keys IS DISTINCT FROM v.k::text[]")
+# Bios are resynced the same way as genres: they are regenerated locally every run
+# by `tourdates bios`, so Neon takes whatever the local DB now holds.
+all_bios = c.execute("SELECT slug, bio, bio_source, bio_basis FROM artists WHERE bio IS NOT NULL ORDER BY slug").fetchall()
+if all_bios:
+    out.append("UPDATE artists a SET bio=v.bio, bio_source=v.src, bio_basis=v.b FROM (VALUES " + ",".join(
+        f"({q(r['slug'])},{q(r['bio'])},{q(r['bio_source'])},{q(r['bio_basis'])})" for r in all_bios)
+        + ") AS v(slug, bio, src, b) WHERE a.slug = v.slug AND (a.bio, a.bio_source, a.bio_basis)"
+          " IS DISTINCT FROM (v.bio, v.src, v.b)")
+
 json.dump(out, open("/tmp/delta.json", "w"))
 print(len(new_v), "venues,", len(new_a), "artists,", len(ev), "events,", sum(len(s) for s in out), "chars")
 for e in ev: print(" ", e["slug"], e["publish_state"], e["confidence"])

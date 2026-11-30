@@ -311,3 +311,6 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
   .venue-list .gig-row { grid-template-columns: 1fr !important; gap: 2px; }
   .venue-list .gig-row .entry { text-align: left; }
 }
+/* Where a bio came from, kept quiet beside it */
+.bio-src { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.bio-src:hover { color: var(--sea); }

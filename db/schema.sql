@@ -188,3 +188,7 @@ CREATE TABLE IF NOT EXISTS reports (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   handled_at  TIMESTAMPTZ
 );
+
+-- Artist descriptions carry where they came from, like gigs carry their sightings.
+ALTER TABLE artists ADD COLUMN IF NOT EXISTS bio_source TEXT;
+ALTER TABLE artists ADD COLUMN IF NOT EXISTS bio_basis TEXT;

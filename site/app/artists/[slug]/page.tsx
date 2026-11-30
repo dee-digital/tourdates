@@ -69,7 +69,17 @@ export default async function ArtistPage({ params }: Props) {
             {[...new Set([...upcoming, ...past].map((x) => x.region_name).filter(Boolean))].join(" & ") || "Live"} gigs
           </p>
           <h1 className="display">{artist.name}</h1>
-          {artist.bio && <p className="lede">{artist.bio}</p>}
+          {artist.bio && (
+            <p className="lede">
+              {artist.bio}
+              {artist.bio_source && (
+                <>
+                  {" "}
+                  <a className="bio-src" href={artist.bio_source} rel="noopener nofollow">Source</a>
+                </>
+              )}
+            </p>
+          )}
           <div className="actions">
             {artist.website && <a className="btn" href={artist.website} rel="noopener">Official website</a>}
             {artist.instagram && (
