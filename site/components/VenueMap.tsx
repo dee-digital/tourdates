@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Map as LeafletMap } from "leaflet";
+import type { Map as LeafletMap, Marker } from "leaflet";
 
 export type MapPin = {
   slug: string;
@@ -20,10 +20,19 @@ export type MapPin = {
  * view, so it costs nothing on pages where nobody looks at it.
  */
 export default function VenueMap({
-  pins, height = 420, zoom, title,
-}: { pins: MapPin[]; height?: number; zoom?: number; title?: string }) {
+  pins, height = 420, zoom, title, focus,
+}: {
+  pins: MapPin[];
+  height?: number;
+  zoom?: number;
+  title?: string;
+  /** Slug of a venue to zoom to and open, when the reader picks one from a list beside the map. */
+  focus?: string | null;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
+  const markers = useRef<Map<string, Marker>>(new Map());
+  const cluster = useRef<{ zoomToShowLayer: (m: Marker, cb: () => void) => void } | null>(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -91,8 +100,13 @@ export default function VenueMap({
           })
         : m;
 
+      cluster.current = group === m ? null : (group as never);
+
       for (const p of pins) {
-        L.marker([p.lat, p.lng], { icon: icon(p.upcoming), title: p.name, alt: p.name, gigs: p.upcoming ?? 0 } as never)
+        const marker = L.marker([p.lat, p.lng],
+          { icon: icon(p.upcoming), title: p.name, alt: p.name, gigs: p.upcoming ?? 0 } as never);
+        markers.current.set(p.slug, marker);
+        marker
           .addTo(group as never)
           .bindPopup(
             `<a class="pop-name" href="/venues/${p.slug}">${esc(p.name)}</a>` +
@@ -111,8 +125,23 @@ export default function VenueMap({
       cancelled = true;
       map.current?.remove();
       map.current = null;
+      markers.current.clear();
+      cluster.current = null;
     };
   }, [visible, pins, zoom]);
+
+  // Picking a venue from the list beside the map: open its pin, splitting its cluster first.
+  useEffect(() => {
+    const m = map.current;
+    const marker = focus ? markers.current.get(focus) : null;
+    if (!m || !marker) return;
+    const open = () => {
+      m.setView(marker.getLatLng(), Math.max(m.getZoom(), 15), { animate: true });
+      marker.openPopup();
+    };
+    if (cluster.current) cluster.current.zoomToShowLayer(marker, open);
+    else open();
+  }, [focus]);
 
   if (pins.length === 0) return null;
 

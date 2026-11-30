@@ -284,3 +284,26 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .map-figure { position: relative; }
 .map-card { padding-bottom: 20px; }
 .map-card .map-figure { margin-bottom: 0; }
+
+/* Venues page: list or map with a sidebar */
+.chip-row.views { margin: 22px 0 4px; }
+.venue-list { list-style: none; margin: 0; padding: 0; }
+.vx-split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; margin-top: 16px; align-items: start; }
+.vx-side { max-height: 560px; overflow-y: auto; padding: 8px; }
+.vx-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 10px 12px; font: inherit;
+  text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
+.vx-item:last-child { border-bottom: 0; }
+.vx-item:hover:not(:disabled) { background: var(--sun-soft); }
+.vx-item.on { background: var(--sun-soft); box-shadow: inset 3px 0 0 var(--sun); }
+.vx-item:disabled { cursor: default; opacity: .6; }
+.vx-item .dot { flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 10px; background: var(--sun); }
+.vx-item .dot.quiet { background: var(--muted); opacity: .6; }
+.vx-text { display: flex; flex-direction: column; min-width: 0; }
+.vx-text b { font-size: 15px; font-weight: 700; }
+.vx-text small { color: var(--muted); font-size: 13px; }
+.vx-map .src { margin-top: 8px; }
+@media (max-width: 860px) {
+  .vx-split { grid-template-columns: 1fr; }
+  .vx-split .vx-map { order: -1; }
+  .vx-side { max-height: 340px; }
+}
