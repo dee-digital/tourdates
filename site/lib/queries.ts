@@ -47,8 +47,13 @@ const GIG_SELECT = `
          e.last_checked_at, e.updated_at, e.first_seen_at,
          v.slug AS venue_slug, v.name AS venue_name, v.suburb,
          r.slug AS region_slug, r.name AS region_name, r.city_slug, r.status AS region_status,
+         -- A gig row falls back to the act's bio, but only one that actually describes them.
+         -- A 'site' bio is built from the gig list itself, so using it here would just say
+         -- "we've listed them once, at <this venue>" under the gig it was derived from.
          COALESCE(e.description, (SELECT a.bio FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
-                                  WHERE ea.event_id = e.id AND a.bio IS NOT NULL ORDER BY ea.billing_order LIMIT 1)) AS blurb,
+                                  WHERE ea.event_id = e.id AND a.bio IS NOT NULL
+                                    AND a.bio_basis IN ('web', 'venue')
+                                  ORDER BY ea.billing_order LIMIT 1)) AS blurb,
          (SELECT count(DISTINCT s.source_id)::int FROM sightings s WHERE s.event_id = e.id) AS source_count,
          COALESCE((SELECT json_agg(json_build_object('slug', a.slug, 'name', a.name) ORDER BY ea.billing_order)
                    FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
