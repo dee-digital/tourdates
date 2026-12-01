@@ -58,6 +58,9 @@ async function workersQuery(sql: string, params: unknown[]) {
     connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
     query_timeout: QUERY_TIMEOUT_MS,
   });
+  // On Workers the socket reports "This socket has been closed" after client.end(). With no
+  // listener that surfaces as an unhandledRejection in the logs; real query errors still throw below.
+  client.on("error", () => {});
   await client.connect();
   try {
     return await client.query(sql, params);
