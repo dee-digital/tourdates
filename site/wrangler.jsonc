@@ -15,12 +15,17 @@
   },
   // Secrets (set in the dashboard, not here): DATABASE_URL, REVALIDATE_SECRET
 
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tourdates" }]
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "tourdates" }],
 
-  // For hourly refresh (see open-next.config.ts), add:
-  // "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tourdates-cache" }],
-  // "durable_objects": { "bindings": [
-  //   { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
-  //   { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" } ] },
-  // "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }]
+  // Page cache (R2 mode, see open-next.config.ts). The bucket must exist in the account.
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "tourdates-cache" }],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }
+  ]
 }

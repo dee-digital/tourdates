@@ -12,8 +12,9 @@ region's folder and venues; never touch another region's files.
 - Repo: https://github.com/dee-digital/tourdates (public; cloning needs no login)
 - Neon project `divine-math-63129026`, database `tourdates` (Sydney). Use the Neon connector's `run_sql` /
   `run_sql_transaction`; never DELETE or DROP anything.
-- Vercel project `prj_670TJJaqmebL8fxqD58ZFED5BObM`, team `team_YwMto4rz8LGdev6VfbVm2E0M`.
-  Live URL https://tourdates-dee-digital.vercel.app (tourdates.info once DNS is pointed).
+- Hosting: Cloudflare Worker `tourdates` (builds from `main`, root `site/`). Live URL https://tourdates.info
+  (backup: https://tourdates.accounts-779.workers.dev). Pages refresh hourly from the database by themselves.
+  The old Vercel project (`prj_670TJJaqmebL8fxqD58ZFED5BObM`) no longer serves the domain; don't deploy to it.
 - Timezone: Australia/Sydney. Region settings (name, status, area filters) are in `db/seed/regions.json`.
 
 ## Steps
@@ -64,8 +65,9 @@ region's folder and venues; never touch another region's files.
      when `missing_streak` reaches 2, also set `status='removed', publish_state='held'`. Gigs still listed:
      `missing_streak = 0, last_seen_at = now(), last_checked_at = now()`.
    - Finally `UPDATE sources SET last_fetched_at = now(), last_ok_at = now()` for the sources you read.
-5. **Publish.** Commit the CSV changes and push to `main` (Vercel rebuilds automatically). If pushing isn't
-   possible, redeploy the latest production deployment with the Vercel connector instead.
+5. **Publish.** Commit the CSV changes and push to `main`: Cloudflare rebuilds and deploys automatically
+   (about 5 minutes). If pushing isn't possible, the site still picks up the new gigs from Neon within the
+   hour, as each page refreshes itself; say so in the report.
 6. **Check** the region's page (`/<city_slug>/REGION`, e.g. /sydney/northern-beaches) shows the new gigs. If the
    region's status is `building`, also report its totals (venues with online lineups, upcoming gigs) against the
    launch bar in `docs/ADD_A_REGION.md`, and say if it's ready to go live. Then report: gigs added, gigs taken down, new venues,
