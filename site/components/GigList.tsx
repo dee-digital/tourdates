@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { genre } from "@/lib/genres";
 import AddToCalendar from "./AddToCalendar";
 import type { Gig } from "@/lib/queries";

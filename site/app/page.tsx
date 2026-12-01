@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import RegionGuide from "@/components/RegionGuide";
 import { defaultRegion, liveRegions, regionPath, coverage } from "@/lib/regions";
 import { JsonLd } from "@/components/Chrome";

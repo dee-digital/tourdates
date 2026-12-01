@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { regionPath, suburbPath } from "@/lib/regions";
 import VenueMap from "@/components/VenueMap";

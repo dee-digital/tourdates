@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { totals } from "@/lib/queries";
 import { longDate, plural } from "@/lib/format";
 import { coverage, liveRegions, regionPath } from "@/lib/regions";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Crumbs } from "@/components/Chrome";
 import { GENRES } from "@/lib/genres";
 import { genreCounts } from "@/lib/queries";

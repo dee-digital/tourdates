@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import VenueMap, { type MapPin } from "./VenueMap";
 import { shortDate } from "@/lib/format";
 

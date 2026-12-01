@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { search } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Search", robots: { index: false, follow: true } };

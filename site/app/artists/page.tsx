@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Crumbs } from "@/components/Chrome";
 import { listArtists } from "@/lib/queries";
 import { shortDate } from "@/lib/format";
