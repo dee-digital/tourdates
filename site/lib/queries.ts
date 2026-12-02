@@ -267,7 +267,7 @@ export async function getVenue(slug: string) {
       WHERE e.venue_id = $1 AND e.publish_state IN ('published','tbc')
       GROUP BY a.slug, a.name HAVING count(*) > 1 ORDER BY gigs DESC, a.name LIMIT 10`, [venue.id]),
     query<{ url: string; kind: string; last_ok_at: string | null; status: string }>(`
-      SELECT url, kind, last_ok_at, status FROM sources
+      SELECT url, kind, (last_ok_at AT TIME ZONE 'Australia/Sydney')::date::text AS last_ok_at, status FROM sources
       WHERE venue_id = $1 AND kind <> 'email' AND status <> 'disabled' ORDER BY trust DESC`, [venue.id]),
   ]);
   return { venue, stats: stats!, regulars, sources };
@@ -356,7 +356,8 @@ export async function totals() {
            (SELECT count(DISTINCT ea.artist_id) FROM event_artists ea JOIN events e ON e.id = ea.event_id
              WHERE ${VISIBLE} AND ${LIVE_E} AND e.event_date >= ${TODAY})::int AS acts,
            (SELECT count(*) FROM sources WHERE status IN ('ok','degraded'))::int AS sources,
-           GREATEST((SELECT max(last_fetched_at) FROM sources), (SELECT max(last_checked_at) FROM events))::date::text AS last_checked`);
+           (GREATEST((SELECT max(last_fetched_at) FROM sources), (SELECT max(last_checked_at) FROM events))
+             AT TIME ZONE 'Australia/Sydney')::date::text AS last_checked`);
 }
 
 export async function search(q: string) {
