@@ -5,7 +5,7 @@ import { Crumbs, JsonLd } from "@/components/Chrome";
 import { GigListFlat } from "@/components/GigList";
 import { SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import GigActions from "@/components/GigActions";
-import HeroMap from "@/components/HeroMap";
+import VenueMapCard from "@/components/VenueMapCard";
 import { headline, mapsUrl } from "@/lib/gigview";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
 import { getArtist, getGig, upcomingGigs } from "@/lib/queries";
@@ -128,7 +128,6 @@ export default async function GigPage({ params }: Props) {
             />
           )}
         </div>
-        <div className="hero-side">
         <div className="next-card" style={{ cursor: "default" }}>
           <span className="kicker">When and where</span>
           <span className="big">{shortDate(g.event_date)}</span>
@@ -136,11 +135,9 @@ export default async function GigPage({ params }: Props) {
           <span className="muted">{time || "Time not listed yet"}{g.doors_time ? ` · doors ${clock(g.doors_time)}` : ""}</span>
           <span className="muted">Entry: {entryLabel(g) || "not listed yet"}</span>
         </div>
-        <HeroMap venue={g.venue} />
-        </div>
       </section>
 
-      <div>
+      <div className={g.venue.lat !== null && g.venue.lng !== null ? "grid-2" : undefined}>
         <section aria-labelledby="facts" className="card stack">
           <h2 id="facts" className="h2">The details</h2>
           <dl className="facts">
@@ -153,6 +150,7 @@ export default async function GigPage({ params }: Props) {
             <dd>{g.artists.length ? g.artists.map((a) => a.name).join(", ") : "Not named yet"}</dd>
           </dl>
         </section>
+        <VenueMapCard venue={g.venue} />
       </div>
 
       {details.map((d) => {

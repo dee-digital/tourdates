@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { regionPath, suburbPath } from "@/lib/regions";
-import HeroMap from "@/components/HeroMap";
+import VenueMapCard from "@/components/VenueMapCard";
 import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
 import { GigListFlat, GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, venueLd } from "@/lib/jsonld";
@@ -78,7 +78,6 @@ export default async function VenuePage({ params }: Props) {
             {venue.instagram && <a className="btn ghost" href={`https://www.instagram.com/${venue.instagram}/`} target="_blank" rel="noopener">@{venue.instagram}</a>}
           </div>
         </div>
-        <div className="hero-side">
         {next && (
           <Link className="next-card" href={`/gigs/${next.slug}`}>
             <span className="kicker">Next up</span>
@@ -87,8 +86,6 @@ export default async function VenuePage({ params }: Props) {
             <span className="muted">{next.start_time ? clock(next.start_time) : "Time not listed"}{next.is_free ? " · Free" : next.entry_text ? ` · ${next.entry_text}` : ""}</span>
           </Link>
         )}
-        <HeroMap venue={venue} />
-        </div>
       </section>
 
       {stats.tracked >= 3 && (
@@ -128,6 +125,7 @@ export default async function VenuePage({ params }: Props) {
           )}
         </section>
         <div className="stack" style={{ gap: 24 }}>
+          <VenueMapCard venue={venue} />
           {stats.nights.length > 0 && (
             <section aria-labelledby="nights" className="card stack">
               <h2 id="nights" className="h2">Busiest nights</h2>

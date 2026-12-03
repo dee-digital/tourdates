@@ -74,13 +74,6 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .next-card .kicker { color: var(--sun); }
 .next-card .big { font-weight: 300; font-size: 44px; line-height: 1.05; letter-spacing: -.01em; }
 .next-card .muted { font-size: 15px; color: #C9D1D6; }
-/* Right-hand side of a hero: the dark card, then a small map of the venue straight under it */
-.hero-side { flex: 0 1 380px; display: flex; flex-direction: column; min-width: 0; }
-.hero-side > .next-card { flex: 0 0 auto; }
-.hero-map { border: 1px solid var(--line); border-top: 0; background: var(--white); }
-.hero-map:first-child { border-top: 1px solid var(--line); }
-.hero-map .map-figure { margin: 0; }
-.hero-map .src { margin: 8px 12px 10px; font-size: 13px; }
 
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 28px; align-items: start; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0; border: 1px solid var(--line); }
@@ -325,3 +318,8 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 /* Where a bio came from, kept quiet beside it */
 .bio-src { font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .bio-src:hover { color: var(--sea); }
+
+/* Map of the venue in its own card (gig and venue pages) */
+.venue-map-card { gap: 10px; }
+.venue-map-card .map-figure { margin: 0; }
+.venue-map-card .src { margin: 0; font-size: 13px; }
