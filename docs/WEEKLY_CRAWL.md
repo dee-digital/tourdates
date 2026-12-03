@@ -33,6 +33,10 @@ region's folder and venues; never touch another region's files.
    a web search for new gig listings in the region's main suburbs.
    - `northern-beaches`: https://www.pittwateronlinenews.com/events-in-sydney.php (Avalon Bowlo, Pittwater venues),
      https://allevents.in/mona-vale/music; search Manly, Dee Why, Brookvale, Avalon, Mona Vale, Newport.
+     Acts to look out for (local regulars the site owner has asked us to follow; search for their upcoming
+     Northern Beaches dates and list them like any other gig, under the name given here):
+     - **Matty B** (Matt Bullivant), DJ, electronic and dance. Instagram `@mattybrrrllll`; mixes on SoundCloud.
+       Lineups may write "DJ Matty B" or "Matt Bullivant": list him as `Matty B` with instagram `@mattybrrrllll`.
    Skip trivia, comedy, markets, karaoke, kids' shows, sport, and listings that name no act.
    - **Follow every gig through to its ticket or booking page** (Moshtix, Oztix, Humanitix, Eventbrite, TryBooking,
      Flicket, Ticketek, Ticketmaster, a venue's own booking page, or the Tickets link on Songkick / Bandsintown / the
