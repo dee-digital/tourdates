@@ -3,6 +3,7 @@ import RegionGuide from "@/components/RegionGuide";
 import { defaultRegion, liveRegions, regionPath, coverage } from "@/lib/regions";
 import { JsonLd } from "@/components/Chrome";
 import { siteLd } from "@/lib/jsonld";
+import { HEROES, heroSrc } from "@/lib/heroes";
 
 export const revalidate = 3600;
 
@@ -11,6 +12,7 @@ export default async function Home() {
   const [region, regions] = await Promise.all([defaultRegion(), liveRegions()]);
   if (!region) return <main className="wrap"><h1 className="title">Gig guide coming soon</h1></main>;
   const others = regions.filter((r) => r.slug !== region.slug);
+  const hero = HEROES[region.slug];
   return (
     <main className="wrap home">
       <JsonLd data={siteLd(`Live music and gigs ${coverage(regions, false)}`,
@@ -18,7 +20,19 @@ export default async function Home() {
       <RegionGuide
         region={region}
         heading={
-          <header className="intro">
+          <header className={hero ? "intro hero-banner" : "intro"}>
+            {hero && (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element -- served and resized by Unsplash */}
+                <img className="hero-img" src={heroSrc(hero, 1600)} alt={hero.alt} fetchPriority="high"
+                  srcSet={[800, 1200, 1600, 2400].map((w) => `${heroSrc(hero, w)} ${w}w`).join(", ")}
+                  sizes="(max-width: 1240px) 100vw, 1200px" style={hero.focus ? { objectPosition: hero.focus } : undefined} />
+                <p className="hero-credit">
+                  {hero.place} · Photo by <a href={hero.credit.url} target="_blank" rel="noopener">{hero.credit.name}</a> on{" "}
+                  <a href={hero.source.url} target="_blank" rel="noopener">{hero.source.label}</a>
+                </p>
+              </>
+            )}
             <h1 className="display">What&apos;s on <b>{region.nickname ?? region.name}</b></h1>
             {region.intro && <p className="lede">{region.intro}</p>}
             {others.length > 0 && (
