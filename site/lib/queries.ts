@@ -44,7 +44,9 @@ export type Gig = {
 const GIG_SELECT = `
   SELECT e.slug, e.title, e.event_date, e.start_time, e.end_time, e.doors_time, e.entry_text,
          e.is_free, e.price_min, e.ticket_url, e.description, e.publish_state, e.status,
-         e.last_checked_at, e.updated_at, e.first_seen_at,
+         -- Sydney wall-clock time, so the dates shown ("Last checked …") are the local day, not UTC's.
+         (e.last_checked_at AT TIME ZONE 'Australia/Sydney')::text AS last_checked_at, e.updated_at,
+         (e.first_seen_at AT TIME ZONE 'Australia/Sydney')::text AS first_seen_at,
          v.slug AS venue_slug, v.name AS venue_name, v.suburb,
          r.slug AS region_slug, r.name AS region_name, r.city_slug, r.status AS region_status,
          -- A gig row falls back to the act's bio, but only one that actually describes them.

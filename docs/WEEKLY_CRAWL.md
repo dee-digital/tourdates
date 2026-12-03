@@ -40,7 +40,10 @@ region's folder and venues; never touch another region's files.
      those from the ticket page, and record its URL in the gig's `tickets` column, stripped of tracking parameters
      (`utm_*`, `fbclid` and the like) and unwrapped from link wrappers such as Outlook safelinks. A free gig with a
      registration form counts. Where the ticket page and the listing disagree (date, weekday, time, price), say so in
-     `about` and in the report rather than picking one.
+     `about` and in the report rather than picking one. If a listing site hides the ticket link (Songkick and
+     Bandsintown often show only "moshtix" with no URL), look for the show on the venue's own website before giving
+     up: venues usually link straight to their ticket pages. A ticket page you can't read (Moshtix and Flicket block
+     or need a browser) still goes in `tickets` when the venue's own page links to it.
 3. **Update the CSVs.** Append new gigs to `db/seed/regions/REGION/gigs.csv` (one row per act; acts at the same show share
    date, venue and `event`; ISO dates; `source` = the page it came from; `tickets` = the ticket or booking page, on any
    one row of the show). A time, price or ticket link found later for a gig already listed goes into its existing row:

@@ -3,7 +3,7 @@ name,suburb,address,postcode,lat,lng,difficulty,gig_page,fetch_method,notes
 Bucketty's Brewing Co,Brookvale,26 Orchard Road,2100,-33.7657252,151.2733211,medium,https://www.buckettys.com.au/events,browser,"Clean cards with times, Instagram handles and bios; loads with JavaScript"
 Felons Barrel Room,Manly,"Manly Wharf, East Esplanade",2095,-33.8001254,151.2847184,easy,https://felonsbrewingco.com.au/pages/felons-barrel-room,http,Card list with one page per event; no years on dates
 Dee Why RSL,Dee Why,932 Pittwater Road,2099,-33.7503405,151.2902518,easy,https://deewhyrsl.com.au/whats-on/,http,"Clean list with dates, times, prices and a page per show"
-Avalon Beach RSL,Avalon Beach,1 Bowling Green Lane,2107,-33.6352235,151.3284821,medium,https://songkick.com/venues/119219-avalon-beach-rsl-club,http,Ticketed shows on Moshtix; club's own listing not checked yet
+Avalon Beach RSL,Avalon Beach,1 Bowling Green Lane,2107,-33.6352235,151.3284821,easy,https://www.avalonrsl.com.au/live.html,http,"Own gig guide (live.html) with dates, door times and Moshtix links; shows further out appear on Songkick first (https://songkick.com/venues/119219-avalon-beach-rsl-club)"
 Harbord Diggers,Freshwater,88 Evans Street,2096,-33.7792145,151.2929451,easy,https://www.harborddiggers.com.au/weekly-activities/live-music,http,"Plain text, one month at a time, no years"
 Wings n Tins,Dee Why,3/866 Pittwater Road,2099,-33.7537453,151.2854690,hard,,instagram,"No gig page found; shows turn up on Humanitix, The Music and socials"
 Modus Operandi Brewing,Mona Vale,14 Harkeith Street,2103,-33.6758730,151.3062150,hard,,instagram,Live music Sat and Sun; no online lineup found
