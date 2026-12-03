@@ -51,7 +51,30 @@ const buildingWithoutDb =
 const onWorkers =
   typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
 
+// A Worker request may hold at most 6 connections open at once (Cloudflare's limit), and the
+// page cache and queue use some of them. A page like the home page fires ~10 queries at once,
+// so without a cap some are starved and the page fails, most often while Neon is waking up.
+// Queries beyond the cap wait their turn instead.
+const MAX_WORKER_CONNECTIONS = 4;
+let openConnections = 0;
+const waiting: (() => void)[] = [];
+
+async function withConnectionSlot<T>(fn: () => Promise<T>): Promise<T> {
+  if (openConnections >= MAX_WORKER_CONNECTIONS) await new Promise<void>((r) => waiting.push(r));
+  openConnections++;
+  try {
+    return await fn();
+  } finally {
+    openConnections--;
+    waiting.shift()?.();
+  }
+}
+
 async function workersQuery(sql: string, params: unknown[]) {
+  return withConnectionSlot(() => workersQueryNow(sql, params));
+}
+
+async function workersQueryNow(sql: string, params: unknown[]) {
   const client = new Client({
     connectionString: process.env.DATABASE_URL,
     ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
@@ -82,8 +105,9 @@ export async function query<T>(sql: string, params: unknown[] = []): Promise<T[]
       const res = await run();
       return res.rows as T[];
     } catch (err) {
-      if (!isRead || attempt >= 3 || !isTransient(err)) throw err;
-      console.warn(`[db] ${(err as Error).message}; retrying (${attempt}/2)`);
+      // Reads get a fourth try: waking a suspended Neon database can take a moment.
+      if (!isRead || attempt >= 4 || !isTransient(err)) throw err;
+      console.warn(`[db] ${(err as Error).message}; retrying (${attempt}/3)`);
       await new Promise((r) => setTimeout(r, 500 * attempt));
     }
   }
