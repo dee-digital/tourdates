@@ -322,4 +322,7 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 /* Map of the venue in its own card (gig and venue pages) */
 .venue-map-card { gap: 10px; }
 .venue-map-card .map-figure { margin: 0; }
-.venue-map-card .src { margin: 0; font-size: 13px; }
+.venue-map-card .src { margin: 0; }
+.pin.here { width: 30px; height: 30px; background: var(--ink); border: 3px solid var(--sun); }
+.nearby { margin: 0; padding-left: 18px; font-size: 15px; display: grid; gap: 4px; }
+.venue-address { margin: -4px 0 0; font-size: 17px; color: var(--body); }

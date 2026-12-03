@@ -301,7 +301,7 @@ export async function mapPins(region?: string) {
   return query<{ slug: string; name: string; suburb: string; lat: number; lng: number; upcoming: number; note: string | null }>(`
     SELECT v.slug, v.name, v.suburb, v.lat, v.lng,
            count(e.id) FILTER (WHERE e.event_date >= ${TODAY})::int AS upcoming,
-           (SELECT to_char(min(e2.event_date), 'Dy DD Mon') FROM events e2
+           (SELECT to_char(min(e2.event_date), 'Dy FMDD Mon') FROM events e2
              WHERE e2.venue_id = v.id AND e2.event_date >= ${TODAY}
                AND e2.status = 'scheduled' AND e2.publish_state IN ('published','tbc')) AS note
     FROM venues v LEFT JOIN events e ON e.venue_id = v.id AND ${VISIBLE}

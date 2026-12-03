@@ -20,7 +20,7 @@ export type MapPin = {
  * view, so it costs nothing on pages where nobody looks at it.
  */
 export default function VenueMap({
-  pins, height = 420, zoom, title, focus,
+  pins, height = 420, zoom, title, focus, highlight, cluster: clusterPins = true, center,
 }: {
   pins: MapPin[];
   height?: number;
@@ -28,6 +28,12 @@ export default function VenueMap({
   title?: string;
   /** Slug of a venue to zoom to and open, when the reader picks one from a list beside the map. */
   focus?: string | null;
+  /** Slug of the venue the page is about: drawn as the main pin, above the others. */
+  highlight?: string;
+  /** Group nearby pins into numbered clusters (default). Off for a small "around here" map. */
+  cluster?: boolean;
+  /** Centre the map here at `zoom` instead of fitting every pin in. */
+  center?: [number, number];
 }) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
@@ -51,7 +57,7 @@ export default function VenueMap({
       const L = (await import("leaflet")).default;
       // Several venues share a street in Brookvale and on The Corso, so group them until you zoom in.
       // The plugin's ESM build exports the class rather than adding L.markerClusterGroup.
-      const { MarkerClusterGroup } = pins.length > 1
+      const { MarkerClusterGroup } = pins.length > 1 && clusterPins
         ? await import("leaflet.markercluster")
         : { MarkerClusterGroup: null };
       if (cancelled || !box.current) return;
@@ -75,10 +81,10 @@ export default function VenueMap({
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
       }).addTo(m);
 
-      const icon = (n?: number) =>
+      const icon = (n?: number, here?: boolean) =>
         L.divIcon({
           className: "pin-wrap",
-          html: `<span class="pin${n ? "" : " quiet"}"></span>`,
+          html: `<span class="pin${here ? " here" : n ? "" : " quiet"}"></span>`,
           iconSize: [26, 26],
           iconAnchor: [13, 13],
           popupAnchor: [0, -14],
@@ -104,7 +110,8 @@ export default function VenueMap({
 
       for (const p of pins) {
         const marker = L.marker([p.lat, p.lng],
-          { icon: icon(p.upcoming), title: p.name, alt: p.name, gigs: p.upcoming ?? 0 } as never);
+          { icon: icon(p.upcoming, p.slug === highlight), title: p.name, alt: p.name, gigs: p.upcoming ?? 0,
+            zIndexOffset: p.slug === highlight ? 1000 : 0 } as never);
         markers.current.set(p.slug, marker);
         marker
           .addTo(group as never)
@@ -117,7 +124,8 @@ export default function VenueMap({
       }
 
       if (group !== m) m.addLayer(group as never);
-      if (pins.length === 1) m.setView([pins[0].lat, pins[0].lng], zoom ?? 15);
+      if (center) m.setView(center, zoom ?? 15);
+      else if (pins.length === 1) m.setView([pins[0].lat, pins[0].lng], zoom ?? 15);
       else m.fitBounds(L.latLngBounds(pins.map((p) => [p.lat, p.lng])), { padding: [34, 34] });
     })();
 

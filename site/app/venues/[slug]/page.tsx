@@ -64,6 +64,9 @@ export default async function VenuePage({ params }: Props) {
         <div className="copy">
           <p className="kicker accent">Live music venue · {venue.suburb}</p>
           <h1 className="display">{venue.name}</h1>
+          {venue.address && (
+            <p className="venue-address">{[venue.address, venue.suburb, `NSW ${venue.postcode ?? ""}`.trim()].join(", ")}</p>
+          )}
           <p className="lede">
             {gigs.length
               ? `${gigs.length} upcoming gig${gigs.length === 1 ? "" : "s"} listed.`

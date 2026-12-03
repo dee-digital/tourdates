@@ -146,6 +146,10 @@ export default async function GigPage({ params }: Props) {
             {g.doors_time && (<><dt>Doors</dt><dd>{clock(g.doors_time)}</dd></>)}
             <dt>Entry</dt><dd>{entryLabel(g) || "Not listed yet"}</dd>
             <dt>Venue</dt><dd><Link href={`/venues/${g.venue_slug}`}>{g.venue_name}</Link>, {g.suburb} NSW</dd>
+            {g.venue.address && (<><dt>Address</dt><dd>
+              {[g.venue.address, g.suburb, `NSW ${g.venue.postcode ?? ""}`.trim()].join(", ")}
+              {" · "}<a href={mapsUrl(g.venue_name, g.suburb)} target="_blank" rel="noopener">Directions</a>
+            </dd></>)}
             <dt>Lineup</dt>
             <dd>{g.artists.length ? g.artists.map((a) => a.name).join(", ") : "Not named yet"}</dd>
           </dl>
