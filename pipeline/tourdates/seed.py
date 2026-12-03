@@ -140,6 +140,8 @@ def load_gigs(conn, path: Path, venues: dict[str, dict], today: date) -> int:
             description=first["about"] if len(acts) == 1 and first["about"] else None,
             instagram_handles={a["artist"]: a["instagram"] for a in acts if a["instagram"]},
             source_url=first["source"],
+            # The show's own ticket or booking page, if the crawl followed one ("tickets" column).
+            ticket_url=next((a.get("tickets") for a in acts if a.get("tickets")), None),
         )
         # Each row was read off a live listing, so judge it as of the day before the gig: a past row is a
         # record of what the venue programmed (history for venue pages), not a stale page.

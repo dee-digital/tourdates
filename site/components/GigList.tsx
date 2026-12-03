@@ -15,6 +15,7 @@ export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean
   const blurb = shortBlurb(g.blurb);
   const time = timeRange(g.start_time, g.end_time);
   const entry = shortEntry(g);
+  const upcoming = !!g.event_date && g.event_date >= todaySydney() && g.status === "scheduled";
   return (
     <li className="gig-row">
       <span className={`when${!showDate && !time ? " unknown" : ""}`}>
@@ -40,7 +41,10 @@ export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean
       </span>
       <span className="entry">
         {entry && <span className="price">{entry}</span>}
-        {g.event_date && g.event_date >= todaySydney() && g.status === "scheduled" && <AddToCalendar g={g} compact />}
+        {upcoming && g.ticket_url && (
+          <a className="tix" href={g.ticket_url} target="_blank" rel="nofollow noopener">Tickets</a>
+        )}
+        {upcoming && <AddToCalendar g={g} compact />}
       </span>
     </li>
   );

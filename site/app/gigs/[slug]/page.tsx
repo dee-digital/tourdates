@@ -87,8 +87,8 @@ export default async function GigPage({ params }: Props) {
           )}
           {g.description && <p className="lede">{g.description}</p>}
           <div className="actions">
-            {g.ticket_url && <a className="btn" href={g.ticket_url} rel="nofollow noopener">Tickets</a>}
-            {g.sources[0] && <a className="btn ghost" href={g.sources[0].url} rel="nofollow noopener">See the original listing</a>}
+            {g.ticket_url && <a className="btn" href={g.ticket_url} target="_blank" rel="nofollow noopener">Tickets</a>}
+            {g.sources[0] && <a className="btn ghost" href={g.sources[0].url} target="_blank" rel="nofollow noopener">See the original listing</a>}
           </div>
           {!past && g.status === "scheduled" && (
             <GigActions
@@ -132,7 +132,7 @@ export default async function GigPage({ params }: Props) {
           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
             {g.sources.map((s) => (
               <li key={s.url}>
-                {KIND_LABEL[s.kind] ?? s.kind}: <a href={s.url} rel="nofollow noopener">{hostOf(s.url)}</a>
+                {KIND_LABEL[s.kind] ?? s.kind}: <a href={s.url} target="_blank" rel="nofollow noopener">{hostOf(s.url)}</a>
               </li>
             ))}
           </ul>

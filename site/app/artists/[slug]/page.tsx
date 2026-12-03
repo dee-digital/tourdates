@@ -75,21 +75,21 @@ export default async function ArtistPage({ params }: Props) {
               {artist.bio_source && (
                 <>
                   {" "}
-                  <a className="bio-src" href={artist.bio_source} rel="noopener nofollow">Source</a>
+                  <a className="bio-src" href={artist.bio_source} target="_blank" rel="noopener nofollow">Source</a>
                 </>
               )}
             </p>
           )}
           <div className="actions">
-            {artist.website && <a className="btn" href={artist.website} rel="noopener">Official website</a>}
+            {artist.website && <a className="btn" href={artist.website} target="_blank" rel="noopener">Official website</a>}
             {artist.instagram && (
-              <a className="btn ghost" href={`https://www.instagram.com/${artist.instagram}/`} rel="noopener">@{artist.instagram}</a>
+              <a className="btn ghost" href={`https://www.instagram.com/${artist.instagram}/`} target="_blank" rel="noopener">@{artist.instagram}</a>
             )}
             {artist.spotify_artist_id && (
-              <a className="btn ghost" href={`https://open.spotify.com/artist/${artist.spotify_artist_id}`} rel="noopener">Spotify</a>
+              <a className="btn ghost" href={`https://open.spotify.com/artist/${artist.spotify_artist_id}`} target="_blank" rel="noopener">Spotify</a>
             )}
             {artist.youtube_channel_id && (
-              <a className="btn ghost" href={`https://www.youtube.com/channel/${artist.youtube_channel_id}`} rel="noopener">YouTube</a>
+              <a className="btn ghost" href={`https://www.youtube.com/channel/${artist.youtube_channel_id}`} target="_blank" rel="noopener">YouTube</a>
             )}
           </div>
         </div>
@@ -167,9 +167,9 @@ export default async function ArtistPage({ params }: Props) {
             <section aria-labelledby="links" className="card stack">
               <h2 id="links" className="h2">Find {artist.name} online</h2>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
-                {artist.website && <li>Website: <a href={artist.website} rel="noopener">{hostOf(artist.website)}</a></li>}
+                {artist.website && <li>Website: <a href={artist.website} target="_blank" rel="noopener">{hostOf(artist.website)}</a></li>}
                 {other.map((m) => (
-                  <li key={m.external_id}>{m.kind === "bandcamp" ? "Bandcamp" : "SoundCloud"}: <a href={m.external_id} rel="noopener">{hostOf(m.external_id)}</a></li>
+                  <li key={m.external_id}>{m.kind === "bandcamp" ? "Bandcamp" : "SoundCloud"}: <a href={m.external_id} target="_blank" rel="noopener">{hostOf(m.external_id)}</a></li>
                 ))}
               </ul>
             </section>

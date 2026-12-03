@@ -34,8 +34,17 @@ region's folder and venues; never touch another region's files.
    - `northern-beaches`: https://www.pittwateronlinenews.com/events-in-sydney.php (Avalon Bowlo, Pittwater venues),
      https://allevents.in/mona-vale/music; search Manly, Dee Why, Brookvale, Avalon, Mona Vale, Newport.
    Skip trivia, comedy, markets, karaoke, kids' shows, sport, and listings that name no act.
+   - **Follow every gig through to its ticket or booking page** (Moshtix, Oztix, Humanitix, Eventbrite, TryBooking,
+     Flicket, Ticketek, Ticketmaster, a venue's own booking page, or the Tickets link on Songkick / Bandsintown / the
+     event page). Listings often leave out what the ticket page has: set and door times, support acts, prices. Take
+     those from the ticket page, and record its URL in the gig's `tickets` column, stripped of tracking parameters
+     (`utm_*`, `fbclid` and the like) and unwrapped from link wrappers such as Outlook safelinks. A free gig with a
+     registration form counts. Where the ticket page and the listing disagree (date, weekday, time, price), say so in
+     `about` and in the report rather than picking one.
 3. **Update the CSVs.** Append new gigs to `db/seed/regions/REGION/gigs.csv` (one row per act; acts at the same show share
-   date, venue and `event`; ISO dates; `source` = the page it came from). Never guess a year or fix a weekday:
+   date, venue and `event`; ISO dates; `source` = the page it came from; `tickets` = the ticket or booking page, on any
+   one row of the show). A time, price or ticket link found later for a gig already listed goes into its existing row:
+   the delta updates gigs Neon already has. Never guess a year or fix a weekday:
    if the weekday doesn't match the date, leave `date` blank and explain in `about`. Add new venues to
    `db/seed/regions/REGION/venues.csv` (`fetch_method=instagram` when there's no web listing); a venue outside
    the region belongs in that region's folder, or nowhere yet. Don't edit rows for past dates. If a new venue's
@@ -59,7 +68,10 @@ region's folder and venues; never touch another region's files.
      then `tourdates genres` and `tourdates bios` so new acts carry a genre and a description.
    - Query Neon for existing slugs (SQL in the docstring of `tools/neon_delta.py`), save as JSON,
      run `python3 tools/neon_delta.py slugs.json`, and execute the statements in `/tmp/delta.json`
-     with `run_sql_transaction`, in order. They only insert what's missing (plus a genre resync for artists).
+     with `run_sql_transaction`, in order. They insert what's missing, add acts newly added to gigs Neon already
+     has, update upcoming gigs' times, prices and ticket links (never blanking a value), and resync genres and bios.
+     Include the optional `details` and `artist_hashes` columns in the slug query so the resyncs only carry what
+     changed.
    - Gigs that have **disappeared**: for each upcoming Neon gig whose source page you read successfully this week
      and that no longer lists it, `UPDATE events SET missing_streak = missing_streak + 1 WHERE slug = …`;
      when `missing_streak` reaches 2, also set `status='removed', publish_state='held'`. Gigs still listed:

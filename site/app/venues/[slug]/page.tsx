@@ -74,8 +74,8 @@ export default async function VenuePage({ params }: Props) {
           </p>
           <div className="actions">
             <a className="btn" href={mapsUrl(venue.name, venue.suburb)} target="_blank" rel="noopener">Directions</a>
-            {venue.website && <a className="btn ghost" href={venue.website} rel="noopener">Venue website</a>}
-            {venue.instagram && <a className="btn ghost" href={`https://www.instagram.com/${venue.instagram}/`} rel="noopener">@{venue.instagram}</a>}
+            {venue.website && <a className="btn ghost" href={venue.website} target="_blank" rel="noopener">Venue website</a>}
+            {venue.instagram && <a className="btn ghost" href={`https://www.instagram.com/${venue.instagram}/`} target="_blank" rel="noopener">@{venue.instagram}</a>}
           </div>
         </div>
         {next && (
@@ -113,7 +113,7 @@ export default async function VenuePage({ params }: Props) {
             <p className="src">
               Nothing posted for the coming weeks yet.{" "}
               {ownPage
-                ? <>{venue.name.split(" (")[0]} puts its program on <a href={ownPage.url} rel="nofollow noopener">{hostOf(ownPage.url)}</a>; new dates show up here after our weekly check.</>
+                ? <>{venue.name.split(" (")[0]} puts its program on <a href={ownPage.url} target="_blank" rel="nofollow noopener">{hostOf(ownPage.url)}</a>; new dates show up here after our weekly check.</>
                 : "New dates show up here after our weekly check."}
             </p>
           )}
@@ -158,8 +158,8 @@ export default async function VenuePage({ params }: Props) {
                 {sources.map((s) => (
                   <li key={s.url}>
                     {s.kind === "instagram"
-                      ? <a href={`https://www.instagram.com/${s.url}/`} rel="nofollow noopener">Instagram @{s.url}</a>
-                      : <a href={s.url} rel="nofollow noopener">{hostOf(s.url)}</a>}
+                      ? <a href={`https://www.instagram.com/${s.url}/`} target="_blank" rel="nofollow noopener">Instagram @{s.url}</a>
+                      : <a href={s.url} target="_blank" rel="nofollow noopener">{hostOf(s.url)}</a>}
                     {s.last_ok_at ? <span className="src"> · checked {longDate(s.last_ok_at.slice(0, 10))}</span> : null}
                   </li>
                 ))}
