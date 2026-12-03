@@ -1,5 +1,5 @@
 import type { Artist, Gig, Media, Venue } from "./queries";
-import { SITE_URL, isoDateTime } from "./format";
+import { SITE_URL, clock, entryLabel, isoDateTime, longDate } from "./format";
 import { genre } from "./genres";
 
 type Json = Record<string, unknown>;
@@ -39,6 +39,16 @@ export function artistSameAs(a: Pick<Artist, "instagram" | "website" | "spotify_
   ].filter(Boolean) as string[];
 }
 
+/** One plain sentence of facts we hold, for gigs the venue didn't describe. Also the page's meta description. */
+export function gigSentence(g: Pick<Gig, "artists" | "title" | "venue_name" | "suburb" | "event_date" | "start_time" | "is_free" | "entry_text">): string {
+  const acts = g.artists.map((a) => a.name).join(", ");
+  return [
+    `${acts || g.title} plays ${g.venue_name}, ${g.suburb} on ${longDate(g.event_date)}` +
+      `${g.start_time ? ` from ${clock(g.start_time)}` : ""}.`,
+    entryLabel(g) ? `Entry: ${entryLabel(g)}.` : "",
+  ].filter(Boolean).join(" ");
+}
+
 export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; performers?: Artist[] } = {}): Json {
   if (!g.event_date) return {};
   const status = g.status === "cancelled" ? "EventCancelled" : "EventScheduled";
@@ -67,7 +77,10 @@ export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; perfor
     name: g.title,
     url: `${SITE_URL}/gigs/${g.slug}`,
     startDate: isoDateTime(g.event_date, g.start_time),
-    ...(g.end_time && g.start_time ? { endDate: isoDateTime(g.end_time < g.start_time ? nextDay(g.event_date) : g.event_date, g.end_time) } : {}),
+    // With no finish time listed, the end is given as the day only: it ends that day, at a time we don't know.
+    endDate: g.end_time && g.start_time
+      ? isoDateTime(g.end_time < g.start_time ? nextDay(g.event_date) : g.event_date, g.end_time)
+      : g.event_date,
     ...(g.doors_time ? { doorTime: isoDateTime(g.event_date, g.doors_time) } : {}),
     eventStatus: `https://schema.org/${status}`,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
@@ -86,7 +99,7 @@ export function eventLd(g: Gig, opts: { compact?: boolean; venue?: Venue; perfor
     ...(performers.length ? { performer: performers } : {}),
     ...(g.is_free !== null ? { isAccessibleForFree: g.is_free } : {}),
     ...(offers ? { offers } : {}),
-    ...(!opts.compact && (g.description ?? g.blurb) ? { description: g.description ?? g.blurb } : {}),
+    description: g.description ?? g.blurb ?? gigSentence(g),
   };
 }
 

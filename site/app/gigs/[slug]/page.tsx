@@ -7,7 +7,7 @@ import { SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import GigActions from "@/components/GigActions";
 import VenueMapCard from "@/components/VenueMapCard";
 import { headline, mapsUrl } from "@/lib/gigview";
-import { breadcrumbLd, eventLd } from "@/lib/jsonld";
+import { breadcrumbLd, eventLd, gigSentence } from "@/lib/jsonld";
 import { getArtist, getGig, upcomingGigs } from "@/lib/queries";
 import { SITE_URL, clock, entryLabel, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
 
@@ -28,14 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = await getGig((await params).slug);
   if (!g) return {};
   const when = shortDate(g.event_date);
-  const acts = g.artists.map((a) => a.name).join(", ");
   return {
     title: `${g.title} at ${g.venue_name}, ${when}`,
-    description: [
-      `${acts || g.title} plays ${g.venue_name}, ${g.suburb} on ${longDate(g.event_date)}` +
-        `${g.start_time ? ` from ${clock(g.start_time)}` : ""}.`,
-      entryLabel(g) ? `Entry: ${entryLabel(g)}.` : "",
-    ].filter(Boolean).join(" "),
+    description: gigSentence(g),
     alternates: { canonical: `/gigs/${g.slug}` },
     openGraph: { images: [{ url: `/gigs/${g.slug}/card.png`, width: 1200, height: 630 }] },
     twitter: { card: "summary_large_image" },
