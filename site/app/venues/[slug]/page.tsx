@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { regionPath, suburbPath } from "@/lib/regions";
-import VenueMap from "@/components/VenueMap";
+import HeroMap from "@/components/HeroMap";
 import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
 import { GigListFlat, GigsByDay } from "@/components/GigList";
 import { breadcrumbLd, venueLd } from "@/lib/jsonld";
@@ -78,6 +78,7 @@ export default async function VenuePage({ params }: Props) {
             {venue.instagram && <a className="btn ghost" href={`https://www.instagram.com/${venue.instagram}/`} target="_blank" rel="noopener">@{venue.instagram}</a>}
           </div>
         </div>
+        <div className="hero-side">
         {next && (
           <Link className="next-card" href={`/gigs/${next.slug}`}>
             <span className="kicker">Next up</span>
@@ -86,6 +87,8 @@ export default async function VenuePage({ params }: Props) {
             <span className="muted">{next.start_time ? clock(next.start_time) : "Time not listed"}{next.is_free ? " · Free" : next.entry_text ? ` · ${next.entry_text}` : ""}</span>
           </Link>
         )}
+        <HeroMap venue={venue} />
+        </div>
       </section>
 
       {stats.tracked >= 3 && (
@@ -143,31 +146,24 @@ export default async function VenuePage({ params }: Props) {
               </div>
             </section>
           )}
-          {venue.lat !== null && venue.lng !== null && (
-            <section aria-labelledby="map" className="card stack map-card">
-              <h2 id="map" className="h2">Getting there</h2>
-              <VenueMap height={260} zoom={16}
-                pins={[{ slug: venue.slug, name: venue.name, suburb: venue.suburb, lat: venue.lat, lng: venue.lng }]} />
-              <p className="src">{[venue.address, venue.suburb, `NSW ${venue.postcode ?? ""}`.trim()].filter(Boolean).join(", ")}</p>
-            </section>
-          )}
-          <section aria-labelledby="src" className="card stack">
-            <h2 id="src" className="h2">Where we get these listings</h2>
-            {sources.length ? (
-              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
-                {sources.map((s) => (
-                  <li key={s.url}>
-                    {s.kind === "instagram"
-                      ? <a href={`https://www.instagram.com/${s.url}/`} target="_blank" rel="nofollow noopener">Instagram @{s.url}</a>
-                      : <a href={s.url} target="_blank" rel="nofollow noopener">{hostOf(s.url)}</a>}
-                    {s.last_ok_at ? <span className="src"> · checked {longDate(s.last_ok_at.slice(0, 10))}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="src">This venue doesn&apos;t publish its lineups online yet.</p>}
-          </section>
         </div>
       </div>
+
+      <section aria-labelledby="src" className="card stack">
+        <h2 id="src" className="h2">Where we get these listings</h2>
+        {sources.length ? (
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
+            {sources.map((s) => (
+              <li key={s.url}>
+                {s.kind === "instagram"
+                  ? <a href={`https://www.instagram.com/${s.url}/`} target="_blank" rel="nofollow noopener">Instagram @{s.url}</a>
+                  : <a href={s.url} target="_blank" rel="nofollow noopener">{hostOf(s.url)}</a>}
+                {s.last_ok_at ? <span className="src"> · checked {longDate(s.last_ok_at.slice(0, 10))}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="src">This venue doesn&apos;t publish its lineups online yet.</p>}
+      </section>
     </main>
   );
 }

@@ -5,6 +5,7 @@ import { Crumbs, JsonLd } from "@/components/Chrome";
 import { GigListFlat } from "@/components/GigList";
 import { SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import GigActions from "@/components/GigActions";
+import HeroMap from "@/components/HeroMap";
 import { headline, mapsUrl } from "@/lib/gigview";
 import { breadcrumbLd, eventLd } from "@/lib/jsonld";
 import { getArtist, getGig, upcomingGigs } from "@/lib/queries";
@@ -55,6 +56,31 @@ export default async function GigPage({ params }: Props) {
   const past = g.event_date !== null && g.event_date < todaySydney();
   const time = timeRange(g.start_time, g.end_time);
 
+  const sourcesCard = (
+      <section aria-labelledby="where" className="card stack">
+        <div className="stack" style={{ gap: 4 }}>
+          <h2 id="where" className="h2">Where this listing comes from</h2>
+          <p className="src">Last checked {longDate(g.last_checked_at.slice(0, 10))}. First seen {longDate(g.first_seen_at.slice(0, 10))}.</p>
+        </div>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
+          {g.sources.map((s) => (
+            <li key={s.url}>
+              {KIND_LABEL[s.kind] ?? s.kind}: <a href={s.url} target="_blank" rel="nofollow noopener">{hostOf(s.url)}</a>
+            </li>
+          ))}
+        </ul>
+        <details className="report">
+          <summary>Something wrong with this listing?</summary>
+          <form method="post" action="/api/report">
+            <input type="hidden" name="gig" value={g.slug} />
+            <label className="sr" htmlFor="msg">What&apos;s wrong?</label>
+            <textarea id="msg" name="message" maxLength={500} placeholder="e.g. it's been cancelled, or the time is wrong" />
+            <button className="btn dark" type="submit">Send</button>
+            <p className="src">We recheck the venue&apos;s listing at the next weekly check.</p>
+          </form>
+        </details>
+      </section>
+  );
   return (
     <main className="wrap">
       <JsonLd data={[
@@ -102,6 +128,7 @@ export default async function GigPage({ params }: Props) {
             />
           )}
         </div>
+        <div className="hero-side">
         <div className="next-card" style={{ cursor: "default" }}>
           <span className="kicker">When and where</span>
           <span className="big">{shortDate(g.event_date)}</span>
@@ -109,9 +136,11 @@ export default async function GigPage({ params }: Props) {
           <span className="muted">{time || "Time not listed yet"}{g.doors_time ? ` · doors ${clock(g.doors_time)}` : ""}</span>
           <span className="muted">Entry: {entryLabel(g) || "not listed yet"}</span>
         </div>
+        <HeroMap venue={g.venue} />
+        </div>
       </section>
 
-      <div className="grid-2">
+      <div>
         <section aria-labelledby="facts" className="card stack">
           <h2 id="facts" className="h2">The details</h2>
           <dl className="facts">
@@ -123,29 +152,6 @@ export default async function GigPage({ params }: Props) {
             <dt>Lineup</dt>
             <dd>{g.artists.length ? g.artists.map((a) => a.name).join(", ") : "Not named yet"}</dd>
           </dl>
-        </section>
-        <section aria-labelledby="where" className="card stack">
-          <div className="stack" style={{ gap: 4 }}>
-            <h2 id="where" className="h2">Where this listing comes from</h2>
-            <p className="src">Last checked {longDate(g.last_checked_at.slice(0, 10))}. First seen {longDate(g.first_seen_at.slice(0, 10))}.</p>
-          </div>
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 15 }}>
-            {g.sources.map((s) => (
-              <li key={s.url}>
-                {KIND_LABEL[s.kind] ?? s.kind}: <a href={s.url} target="_blank" rel="nofollow noopener">{hostOf(s.url)}</a>
-              </li>
-            ))}
-          </ul>
-          <details className="report">
-            <summary>Something wrong with this listing?</summary>
-            <form method="post" action="/api/report">
-              <input type="hidden" name="gig" value={g.slug} />
-              <label className="sr" htmlFor="msg">What&apos;s wrong?</label>
-              <textarea id="msg" name="message" maxLength={500} placeholder="e.g. it's been cancelled, or the time is wrong" />
-              <button className="btn dark" type="submit">Send</button>
-              <p className="src">We recheck the venue&apos;s listing at the next weekly check.</p>
-            </form>
-          </details>
         </section>
       </div>
 
@@ -172,6 +178,8 @@ export default async function GigPage({ params }: Props) {
           <GigListFlat gigs={more} hideVenue />
         </section>
       )}
+
+      {sourcesCard}
     </main>
   );
 }
