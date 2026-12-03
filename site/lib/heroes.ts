@@ -17,12 +17,11 @@ export type Hero = {
 
 export const HEROES: Record<string, Hero> = {
   "northern-beaches": {
-    src: "https://images.unsplash.com/photo-1598580415913-0e2323a66f02",
-    alt: "Drone view of Palm Beach on Sydney's Northern Beaches",
-    place: "Palm Beach",
-    credit: { name: "Jesse Hammer", url: "https://unsplash.com/@jesseexplore" },
-    source: { label: "Unsplash", url: "https://unsplash.com/photos/aerial-view-of-beach-during-daytime-9h9Se0La35I" },
-    focus: "center 55%",
+    src: "https://images.unsplash.com/photo-1710130721562-fd3af3bc4669",
+    alt: "Drone view of a sandy beach and clear blue water on Sydney's Northern Beaches",
+    place: "Northern Beaches",
+    credit: { name: "Laura Bass", url: "https://unsplash.com/@laura_bass" },
+    source: { label: "Unsplash", url: "https://unsplash.com/photos/an-aerial-view-of-a-sandy-beach-with-clear-blue-water-dZr-fqkpSLQ" },
   },
 };
 
