@@ -27,7 +27,6 @@ export default async function Home() {
                 <img className="hero-img" src={heroSrc(hero, 1600)} alt={hero.alt} fetchPriority="high"
                   srcSet={[800, 1200, 1600, 2400].map((w) => `${heroSrc(hero, w)} ${w}w`).join(", ")}
                   sizes="(max-width: 1240px) 100vw, 1200px" style={hero.focus ? { objectPosition: hero.focus } : undefined} />
-                <Link className="hero-map-btn" href="/venues?view=map">View map</Link>
                 <p className="hero-credit">
                   {hero.place} · Photo by <a href={hero.credit.url} target="_blank" rel="noopener">{hero.credit.name}</a> on{" "}
                   <a href={hero.source.url} target="_blank" rel="noopener">{hero.source.label}</a>

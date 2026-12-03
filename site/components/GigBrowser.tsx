@@ -71,8 +71,10 @@ function inZone(g: Gig, z: Zone): boolean {
 }
 
 export default function GigBrowser({
-  gigs, today: serverToday, initialWhen, showTonight, zones = [],
-}: { gigs: Gig[]; today: string; initialWhen: When; showTonight?: boolean; zones?: Zone[] }) {
+  gigs, today: serverToday, initialWhen, showTonight, zones = [], mapHref,
+}: { gigs: Gig[]; today: string; initialWhen: When; showTonight?: boolean; zones?: Zone[];
+     /** Where a "View map" button beside the gig count should go (the venues map). */
+     mapHref?: string }) {
   const [when, setWhen] = useState<When>(initialWhen);
   const [area, setArea] = useState<string | null>(null);
   const [free, setFree] = useState(false);
@@ -203,12 +205,15 @@ export default function GigBrowser({
         </section>
       )}
 
-      <p className="count" aria-live="polite">
-        {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
-        {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
-        {genre ? `, ${genreOf(genre)!.label}` : ""}
-        {area ? ` in ${zones.find((a) => a.key === area)?.label ?? ""}` : ""}{free ? ", free entry" : ""}
-      </p>
+      <div className="count-row">
+        <p className="count" aria-live="polite">
+          {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
+          {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
+          {genre ? `, ${genreOf(genre)!.label}` : ""}
+          {area ? ` in ${zones.find((a) => a.key === area)?.label ?? ""}` : ""}{free ? ", free entry" : ""}
+        </p>
+        {mapHref && <Link className="map-btn" href={mapHref}>View map</Link>}
+      </div>
 
       {shown.length ? (
         <div className="days">

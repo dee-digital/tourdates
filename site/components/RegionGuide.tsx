@@ -23,7 +23,7 @@ export default async function RegionGuide({ region, heading }: { region: Region;
     <>
       <JsonLd data={itemListLd(`Gigs ${region.phrase} this week`, week)} />
       {heading}
-      <GigBrowser gigs={gigs} today={today} initialWhen="week" showTonight zones={region.zones} />
+      <GigBrowser gigs={gigs} today={today} initialWhen="week" showTonight zones={region.zones} mapHref="/venues?view=map" />
       <div className="grid-2">
         <section aria-labelledby="map" className="card stack map-card">
           <h2 id="map" className="h2">Where they are</h2>
