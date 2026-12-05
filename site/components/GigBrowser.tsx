@@ -9,12 +9,13 @@ import { longDate, timeRange } from "@/lib/format";
 import { GENRES, type GenreKey, genre as genreOf, isGenreKey } from "@/lib/genres";
 import { GigRow, groupByDay } from "./GigList";
 
-type When = "tonight" | "tomorrow" | "weekend" | "week" | "all";
+type When = "tonight" | "tomorrow" | "weekend" | "nextweekend" | "week" | "all";
 
 const WHEN: { key: When; label: string }[] = [
   { key: "tonight", label: "Tonight" },
   { key: "tomorrow", label: "Tomorrow" },
   { key: "weekend", label: "This weekend" },
+  { key: "nextweekend", label: "Next weekend" },
   { key: "week", label: "Next 7 days" },
   { key: "all", label: "All dates" },
 ];
@@ -42,6 +43,20 @@ function weekendRange(today: string): [string, string] {
   return [addDays(today, toFriday), addDays(today, toFriday + 2)];
 }
 
+/** The Friday to Sunday after this weekend's. */
+function nextWeekendRange(today: string): [string, string] {
+  return weekendRange(addDays(weekendRange(today)[1], 1));
+}
+
+/** "Fri 11 – Sun 13 Dec" (or across months, "Fri 30 Jan – Sun 1 Feb"). */
+function rangeLabel([a, b]: [string, string]): string {
+  const f = (iso: string, month: boolean) => new Intl.DateTimeFormat("en-AU", {
+    timeZone: "UTC", weekday: "short", day: "numeric", ...(month ? { month: "short" } : {}),
+  }).format(new Date(`${iso}T12:00:00Z`)).replace(",", "");
+  if (a === b) return f(b, true); // Sunday: just today
+  return `${f(a, a.slice(5, 7) !== b.slice(5, 7))} \u2013 ${f(b, true)}`;
+}
+
 function inWhen(g: Gig, when: When, today: string): boolean {
   if (!g.event_date) return when === "all";
   const d = g.event_date;
@@ -49,6 +64,7 @@ function inWhen(g: Gig, when: When, today: string): boolean {
     case "tonight": return d === today;
     case "tomorrow": return d === addDays(today, 1);
     case "weekend": { const [a, b] = weekendRange(today); return d >= a && d <= b; }
+    case "nextweekend": { const [a, b] = nextWeekendRange(today); return d >= a && d <= b; }
     case "week": return d >= today && d <= addDays(today, 6);
     default: return true;
   }
@@ -209,6 +225,8 @@ export default function GigBrowser({
         <p className="count" aria-live="polite">
           {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
           {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
+          {when === "weekend" || when === "nextweekend"
+            ? ` (${rangeLabel(when === "weekend" ? weekendRange(today) : nextWeekendRange(today))})` : ""}
           {genre ? `, ${genreOf(genre)!.label}` : ""}
           {area ? ` in ${zones.find((a) => a.key === area)?.label ?? ""}` : ""}{free ? ", free entry" : ""}
         </p>
