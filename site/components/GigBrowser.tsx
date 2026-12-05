@@ -1,13 +1,15 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { Gig } from "@/lib/queries";
 import { headline, isOnNow, isOver } from "@/lib/gigview";
 import type { Zone } from "@/lib/regions";
 import { longDate, timeRange } from "@/lib/format";
 import { GENRES, type GenreKey, genre as genreOf, isGenreKey } from "@/lib/genres";
 import { GigRow, groupByDay } from "./GigList";
+import SponsorCard from "./SponsorCard";
+import { SPONSOR } from "@/lib/sponsor";
 
 type When = "tonight" | "tomorrow" | "weekend" | "nextweekend" | "week" | "all";
 
@@ -235,11 +237,15 @@ export default function GigBrowser({
 
       {shown.length ? (
         <div className="days">
-          {groupByDay(shown).map(([day, list]) => (
-            <section className="day" key={day}>
-              <h3><time dateTime={day}>{longDate(day === "tbc" ? null : day)}</time></h3>
-              <ol>{list.map((g) => <GigRow key={g.slug} g={g} />)}</ol>
-            </section>
+          {groupByDay(shown).map(([day, list], i, days) => (
+            <Fragment key={day}>
+              <section className="day">
+                <h3><time dateTime={day}>{longDate(day === "tbc" ? null : day)}</time></h3>
+                <ol>{list.map((g) => <GigRow key={g.slug} g={g} />)}</ol>
+              </section>
+              {/* The sponsor sits after the second day (or the only one), never above the first gigs. */}
+              {SPONSOR && i === Math.min(1, days.length - 1) && <SponsorCard s={SPONSOR} />}
+            </Fragment>
           ))}
         </div>
       ) : panelShown ? null : (
