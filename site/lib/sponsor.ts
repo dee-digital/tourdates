@@ -26,7 +26,7 @@ export const SPONSOR: Sponsor | null = {
   cta: { label: "Where to buy", url: "https://awyeah.com.au/stockists/" },
   image: {
     src: "/sponsors/awyeah-can.webp", fallback: "/sponsors/awyeah-can.png",
-    alt: "A can of Aw yeah All-Dayer, 4.2%", width: 360, height: 701,
+    alt: "A can of Aw yeah All-Dayer, 4.2%", width: 360, height: 683,
   },
   fine: "18+ · Drink responsibly",
 };
