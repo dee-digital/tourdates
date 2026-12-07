@@ -347,16 +347,26 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .nearby { margin: 0; padding-left: 18px; font-size: 15px; display: grid; gap: 4px; }
 .venue-address { margin: -4px 0 0; font-size: 17px; color: var(--body); }
 
-/* Sponsor card in the gig list: dark, gold, clearly labelled. */
-.sponsor { background: var(--ink); color: var(--white); padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; }
-.sponsor-label { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #9AA6AE; }
-.sponsor-body { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
-.sponsor-text { display: flex; flex-direction: column; gap: 4px; }
+/* Sponsor card in the gig list: the brand's deep teal and gold, clearly labelled. */
+.sponsor { --aw-teal: #0E6365; --aw-gold: #EBB847; --aw-cream: #FFF4DC;
+  background: var(--aw-teal); color: var(--white); padding: 24px 28px; display: grid;
+  grid-template-columns: 1fr auto; align-items: center; gap: 12px 28px; overflow: hidden; }
+.sponsor-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sponsor-text p { margin: 0; }
-.sponsor-name { font-size: clamp(30px, 4vw, 40px); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #E9B949; }
+.sponsor-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #A9D3D2; }
+.sponsor-headline { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700;
+  font-size: clamp(36px, 5vw, 56px); line-height: 1.02; letter-spacing: -.01em; color: var(--aw-cream); margin: 2px 0 4px !important; }
 .sponsor-tagline { font-size: 17px; font-weight: 600; }
-.sponsor-detail { font-size: 14px; color: #C9D2D8; }
-.sponsor-cta { padding: 10px 20px; background: #E9B949; color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
-.sponsor-cta:hover { background: var(--white); color: var(--ink); }
-.sponsor-fine { margin: 0; font-size: 12px; color: #9AA6AE; }
-@media (max-width: 640px) { .sponsor { margin: 0 -18px; padding: 18px; } }
+.sponsor-detail { font-size: 14px; color: #CFE6E5; }
+.sponsor-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 10px; }
+.sponsor-cta { padding: 10px 22px; background: var(--aw-gold); color: #1E2A30; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.sponsor-cta:hover { background: var(--aw-cream); color: #1E2A30; }
+.sponsor-fine { font-size: 12px; color: #A9D3D2; }
+.sponsor-image { display: block; align-self: stretch; display: flex; align-items: center; }
+.sponsor-image img { display: block; height: 230px; width: auto; transform: rotate(6deg); filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); }
+@media (max-width: 640px) {
+  .sponsor { margin: 0 -18px; padding: 20px 18px; grid-template-columns: 1fr 96px; gap: 12px 14px; }
+  .sponsor-image { grid-column: 2; grid-row: 1; align-self: start; }
+  .sponsor-image img { height: 170px; margin-top: 8px; }
+  .sponsor-tagline { font-size: 16px; }
+}
