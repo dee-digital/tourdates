@@ -22,11 +22,11 @@ export const SPONSOR: Sponsor | null = {
   headline: "Wanna Beer?",
   tagline: "Aw yeah All-Dayer. Cold, dry, refreshing. Best enjoyed with mates.",
   detail: "4.2% · an easy-drinking blonde, Aussie owned and brewed",
-  local: "On the beaches at Winona Wine, Manly",
+  local: "Available at Winona Wine in Manly",
   cta: { label: "Where to buy", url: "https://awyeah.com.au/stockists/" },
   image: {
     src: "/sponsors/awyeah-can.webp", fallback: "/sponsors/awyeah-can.png",
-    alt: "A can of Aw yeah All-Dayer, 4.2%", width: 360, height: 686,
+    alt: "A can of Aw yeah All-Dayer, 4.2%", width: 360, height: 701,
   },
   fine: "18+ · Drink responsibly",
 };

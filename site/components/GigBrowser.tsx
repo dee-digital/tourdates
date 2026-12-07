@@ -9,6 +9,7 @@ import { longDate, timeRange } from "@/lib/format";
 import { GENRES, type GenreKey, genre as genreOf, isGenreKey } from "@/lib/genres";
 import { GigRow, groupByDay } from "./GigList";
 import SponsorCard from "./SponsorCard";
+import SponsorRail from "./SponsorRail";
 import { SPONSOR } from "@/lib/sponsor";
 
 type When = "tonight" | "tomorrow" | "weekend" | "nextweekend" | "week" | "all";
@@ -236,17 +237,21 @@ export default function GigBrowser({
       </div>
 
       {shown.length ? (
-        <div className="days">
-          {groupByDay(shown).map(([day, list], i, days) => (
-            <Fragment key={day}>
-              <section className="day">
-                <h3><time dateTime={day}>{longDate(day === "tbc" ? null : day)}</time></h3>
-                <ol>{list.map((g) => <GigRow key={g.slug} g={g} />)}</ol>
-              </section>
-              {/* The sponsor sits after the second day (or the only one), never above the first gigs. */}
-              {SPONSOR && i === Math.min(1, days.length - 1) && <SponsorCard s={SPONSOR} />}
-            </Fragment>
-          ))}
+        <div className={SPONSOR ? "days-layout with-rail" : "days-layout"}>
+          <div className="days">
+            {groupByDay(shown).map(([day, list], i, days) => (
+              <Fragment key={day}>
+                <section className="day">
+                  <h3><time dateTime={day}>{longDate(day === "tbc" ? null : day)}</time></h3>
+                  <ol>{list.map((g) => <GigRow key={g.slug} g={g} />)}</ol>
+                </section>
+                {/* On narrower screens the sponsor sits in the list after the second day (or the only one),
+                    never above the first gigs; on wide screens it's the banner beside the list instead. */}
+                {SPONSOR && i === Math.min(1, days.length - 1) && <SponsorCard s={SPONSOR} />}
+              </Fragment>
+            ))}
+          </div>
+          {SPONSOR && <SponsorRail s={SPONSOR} />}
         </div>
       ) : panelShown ? null : (
         <div className="empty">
