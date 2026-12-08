@@ -44,7 +44,7 @@ export default async function ArtistPage({ params }: Props) {
   const slug = (await params).slug;
   const data = await getArtist(slug);
   if (!data) notFound();
-  const { artist, media, stats, billedWith, venues, members } = data;
+  const { artist, media, stats, billedWith, venues, members, alsoIn } = data;
   const [upcoming, past] = await Promise.all([upcomingGigs({ artist: slug }), pastGigs({ artist: slug })]);
   if (!upcoming.length && !past.length) notFound();
   const next = upcoming[0];
@@ -141,7 +141,18 @@ export default async function ArtistPage({ params }: Props) {
         </section>
 
         <div className="stack" style={{ gap: 24 }}>
-          {members.length > 0
+          {alsoIn.length > 0 && (
+            <section aria-labelledby="alsoin" className="card stack">
+              <h2 id="alsoin" className="h2">Also plays in</h2>
+              <ul className="members">
+                {alsoIn.map((b) => (
+                  <li key={b.slug}><Link href={`/artists/${b.slug}`}>{b.name}</Link>{b.role && <span className="role">{b.role}</span>}</li>
+                ))}
+              </ul>
+              <p className="src"><Link href={`/musicians/${alsoIn[0].musician}`}>Every band and gig for {artist.name}</Link></p>
+            </section>
+          )}
+          {alsoIn.length > 0 ? null : members.length > 0
             ? <Members name={artist.name} slug={artist.slug} members={members} />
             : !isDj(artist.genre_keys) && (
               <section aria-labelledby="members" className="card stack">

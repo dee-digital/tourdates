@@ -175,7 +175,7 @@ export type ArtistStats = {
 export async function getArtist(slug: string) {
   const artist = await one<Artist>("SELECT * FROM artists WHERE slug = $1", [slug]);
   if (!artist) return null;
-  const [media, stats, billedWith, venues, members] = await Promise.all([
+  const [media, stats, billedWith, venues, members, alsoIn] = await Promise.all([
     query<Media>(`SELECT kind, external_id, title, published_at FROM artist_media WHERE artist_id = $1
                   ORDER BY published_at DESC NULLS LAST`, [artist.id]),
     one<ArtistStats>(`
@@ -209,8 +209,13 @@ export async function getArtist(slug: string) {
                        WHERE o.musician_id = m.id AND o.artist_id <> $1), '[]') AS other_bands
       FROM artist_members am JOIN musicians m ON m.id = am.musician_id
       WHERE am.artist_id = $1 ORDER BY am.position, m.name`, [artist.id]),
+    // Bands this act's own performer also plays in (a solo artist who's in a band too).
+    query<ArtistRef & { role: string | null; musician: string }>(`
+      SELECT a.slug, a.name, am.role, m.slug AS musician FROM musicians m
+      JOIN artist_members am ON am.musician_id = m.id JOIN artists a ON a.id = am.artist_id
+      WHERE m.artist_id = $1 AND a.id <> $1 ORDER BY a.name`, [artist.id]),
   ]);
-  return { artist, media, stats: stats!, billedWith, venues, members };
+  return { artist, media, stats: stats!, billedWith, venues, members, alsoIn };
 }
 
 export type Member = {
