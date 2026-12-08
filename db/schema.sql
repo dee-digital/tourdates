@@ -210,7 +210,23 @@ CREATE TABLE IF NOT EXISTS artist_members (
   role         TEXT,                  -- "drums", "lead vocals, guitar"
   position     INT NOT NULL DEFAULT 0,
   source       TEXT,                  -- page that lists the line-up; NULL when the act's name says it
-  basis        TEXT NOT NULL CHECK (basis IN ('web','name')),
+  basis        TEXT NOT NULL CHECK (basis IN ('web','name','band')),
   PRIMARY KEY (artist_id, musician_id)
 );
 CREATE INDEX IF NOT EXISTS artist_members_musician ON artist_members (musician_id);
+
+-- 'band' = sent in by the band or its manager through the form on the artist page, then checked by us.
+ALTER TABLE artist_members DROP CONSTRAINT IF EXISTS artist_members_basis_check;
+ALTER TABLE artist_members ADD CONSTRAINT artist_members_basis_check CHECK (basis IN ('web','name','band'));
+
+-- Line-ups sent in from artist pages. Never published automatically: reviewed at the weekly crawl,
+-- then copied into db/seed/artist_members.csv. `contact` is only used to confirm, never shown.
+CREATE TABLE IF NOT EXISTS lineup_submissions (
+  id          BIGSERIAL PRIMARY KEY,
+  artist_id   INT NOT NULL REFERENCES artists(id) ON DELETE CASCADE,
+  lineup      TEXT NOT NULL,
+  relation    TEXT NOT NULL CHECK (relation IN ('member','manager','fan')),
+  contact     TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  handled_at  TIMESTAMPTZ
+);

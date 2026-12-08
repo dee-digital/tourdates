@@ -99,3 +99,12 @@ published line-up: the band's own site, its agent or label, a reference page or 
 No Instagram. Use `basis=name` only when the act's name says who is in it ("Stella & Sophia Julius").
 If a listing names only the frontperson, add just them. If two different people share a name, give one a `key`
 such as `john-smith-drums`. Load with `tourdates members`; `tourdates members --sql` prints the SQL for Neon.
+
+### Line-ups sent in from artist pages
+
+Each week, read new rows: `SELECT a.name, s.* FROM lineup_submissions s JOIN artists a ON a.id = s.artist_id
+WHERE s.handled_at IS NULL ORDER BY s.created_at`. Add one to artist_members.csv with `basis=band` when it
+comes from a member or manager and looks right: real names, a sensible number of people, matching any published
+photos or billing. A fan's line-up needs a published source like any other (`basis=web`). Never copy the
+`contact` value anywhere. Then set `handled_at = now()` on the row, whether added or not.
+Facebook "About" pages and booking agency pages count as published sources.

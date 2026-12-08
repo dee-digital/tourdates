@@ -141,7 +141,17 @@ export default async function ArtistPage({ params }: Props) {
         </section>
 
         <div className="stack" style={{ gap: 24 }}>
-          {members.length > 0 && <Members name={artist.name} members={members} />}
+          {members.length > 0
+            ? <Members name={artist.name} slug={artist.slug} members={members} />
+            : !isDj(artist.genre_keys) && (
+              <section aria-labelledby="members" className="card stack">
+                <div className="stack" style={{ gap: 4 }}>
+                  <h2 id="members" className="h2">Who&apos;s in the band?</h2>
+                  <p className="src">We haven&apos;t found a published line-up for {artist.name} yet.</p>
+                </div>
+                <LineupForm slug={artist.slug} name={artist.name} open />
+              </section>
+            )}
           {venues.length > 0 && (
             <section aria-labelledby="venues" className="card stack">
               <h2 id="venues" className="h2">Where they play</h2>
@@ -201,7 +211,7 @@ export default async function ArtistPage({ params }: Props) {
   );
 }
 
-function Members({ name, members }: { name: string; members: Member[] }) {
+function Members({ name, slug, members }: { name: string; slug: string; members: Member[] }) {
   const sources = [...new Set(members.map((m) => m.source).filter((x): x is string => !!x))];
   return (
     <section aria-labelledby="members" className="card stack">
@@ -235,6 +245,40 @@ function Members({ name, members }: { name: string; members: Member[] }) {
           </li>
         ))}
       </ul>
+      <LineupForm slug={slug} name={name} />
     </section>
+  );
+}
+
+/** DJs and electronic acts don't have a band line-up to ask about. */
+function isDj(keys: string[] | null) {
+  return !!keys?.length && keys.every((k) => k === "electronic");
+}
+
+function LineupForm({ slug, name, open = false }: { slug: string; name: string; open?: boolean }) {
+  return (
+    <>
+      <p id="lineup-sent" className="sent">Thanks. We&apos;ll check it and add it at the next weekly update.</p>
+      <details className="report">
+        <summary>{open ? `In ${name}, or manage them? Send us the line-up` : "Line-up changed? Tell us"}</summary>
+        <form method="post" action="/api/lineup">
+          <input type="hidden" name="artist" value={slug} />
+          <label htmlFor="lineup">One person per line, with what they play</label>
+          <textarea id="lineup" name="lineup" required maxLength={1500} placeholder={"Sam Smith, vocals and guitar\nAlex Jones, drums"} />
+          <label htmlFor="relation">You are</label>
+          <select id="relation" name="relation" required defaultValue="">
+            <option value="" disabled>Choose one</option>
+            <option value="member">In the band</option>
+            <option value="manager">Their manager or agent</option>
+            <option value="fan">A fan</option>
+          </select>
+          <label htmlFor="contact">Email or phone, so we can confirm (never shown)</label>
+          <input id="contact" name="contact" type="text" maxLength={200} autoComplete="email" />
+          <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+          <button className="btn dark" type="submit">Send line-up</button>
+          <p className="src">We check every line-up before it goes on the site. Only names and instruments are shown.</p>
+        </form>
+      </details>
+    </>
   );
 }

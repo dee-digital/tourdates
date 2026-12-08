@@ -2,7 +2,9 @@
 
 Only published line-ups go in: the band's own site, its agent or label, a reference page,
 or a gig listing that names who is playing. `basis` is `web` for those (with `source`),
-or `name` when the act's own name says who is in it ("Stella & Sophia Julius").
+or `name` when the act's own name says who is in it ("Stella & Sophia Julius"),
+or `band` for a line-up the band or its manager sent in through the artist page form
+(table lineup_submissions), once checked.
 
 One musician row per person. The same name in two bands is treated as the same person,
 which is right almost every time on a local scene. When it isn't, give one of them a
@@ -19,7 +21,7 @@ from pathlib import Path
 from .config import db_dir
 from .normalise import name_key, slugify
 
-BASES = ("web", "name")
+BASES = ("web", "name", "band")
 
 
 def load(path: Path | None = None) -> list[dict]:
