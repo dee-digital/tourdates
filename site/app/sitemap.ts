@@ -3,13 +3,14 @@ import type { MetadataRoute } from "next";
 import { listAreas, sitemapRows } from "@/lib/queries";
 import { liveRegions, regionPath, suburbPath } from "@/lib/regions";
 import { SITE_URL } from "@/lib/format";
+import { REHEARSAL_REGIONS } from "@/lib/rehearsal";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [rows, areas, regions] = await Promise.all([sitemapRows(), listAreas(), liveRegions()]);
   const now = new Date();
-  const fixed = ["/", "/gigs", "/venues", "/artists", "/about", "/genres", ...new Set(regions.map((r) => `/${r.city_slug}`)), ...regions.map(regionPath)].map((p) => ({
+  const fixed = ["/", "/gigs", "/venues", "/artists", "/about", "/genres", ...new Set(regions.map((r) => `/${r.city_slug}`)), ...regions.map(regionPath), ...regions.filter((r) => REHEARSAL_REGIONS.includes(r.slug)).map((r) => `${regionPath(r)}/rehearsal-studios`)].map((p) => ({
     url: `${SITE_URL}${p === "/" ? "" : p}`, lastModified: now, changeFrequency: "weekly" as const,
   }));
   return [

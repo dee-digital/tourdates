@@ -7,6 +7,7 @@ import { genreCounts, listAreas, listVenues, mapPins, upcomingGigs } from "@/lib
 import VenueMap from "./VenueMap";
 import { type Region, regionPath, suburbPath } from "@/lib/regions";
 import { todaySydney } from "@/lib/format";
+import { rehearsalStudios } from "@/lib/rehearsal";
 
 /** One region's guide: gig browser plus venues, genres and suburbs. The home page and the region hub both use it. */
 export default async function RegionGuide({ region, heading }: { region: Region; heading: React.ReactNode }) {
@@ -55,6 +56,9 @@ export default async function RegionGuide({ region, heading }: { region: Region;
             ))}
           </div>
           <Link href={regionPath(region)} className="more">Everything {region.phrase}</Link>
+          {rehearsalStudios(region.slug).length > 0 && (
+            <Link href={`${regionPath(region)}/rehearsal-studios`} className="more">In a band? Where to rehearse {region.phrase}</Link>
+          )}
         </section>
       </div>
     </>

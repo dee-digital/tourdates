@@ -12,6 +12,8 @@ export type MapPin = {
   upcoming?: number;
   /** Shown under the name in the popup, e.g. the next gig. */
   note?: string | null;
+  /** Where the popup's name links to. Defaults to the venue's page. */
+  href?: string;
 };
 
 /**
@@ -116,7 +118,7 @@ export default function VenueMap({
         marker
           .addTo(group as never)
           .bindPopup(
-            `<a class="pop-name" href="/venues/${p.slug}">${esc(p.name)}</a>` +
+            `<a class="pop-name" href="${esc(p.href ?? `/venues/${p.slug}`)}">${esc(p.name)}</a>` +
             `<span class="pop-sub">${esc(p.suburb)}</span>` +
             (p.note ? `<span class="pop-note">${esc(p.note)}</span>` : "") +
             (p.upcoming ? `<span class="pop-n">${p.upcoming} gig${p.upcoming === 1 ? "" : "s"} coming up</span>` : ""),

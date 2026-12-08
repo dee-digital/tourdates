@@ -414,3 +414,10 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
   .rail-frame { animation-name: none !important; }
   .rail-frame.f3 { opacity: 1; }
 }
+
+/* Rehearsal studios page */
+.studio-facts { display: grid; grid-template-columns: 92px 1fr; gap: 10px 16px; margin: 0; font-size: 15px; line-height: 1.5; }
+.studio-facts dt { font-weight: 700; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; padding-top: 2px; }
+.studio-facts dd { margin: 0; }
+.studio-facts ul { margin: 0; padding-left: 18px; }
+@media (max-width: 560px) { .studio-facts { grid-template-columns: 1fr; gap: 4px; } .studio-facts dd { margin-bottom: 8px; } }
