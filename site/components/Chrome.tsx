@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { totals } from "@/lib/queries";
 import { longDate, plural } from "@/lib/format";
 import { coverage, liveRegions, regionPath } from "@/lib/regions";
+import { REHEARSAL_REGIONS } from "@/lib/rehearsal";
 
 export function JsonLd({ data }: { data: object | object[] }) {
   const items = (Array.isArray(data) ? data : [data]).filter((d) => Object.keys(d).length);
@@ -20,6 +21,7 @@ export async function Header() {
   // One region: link straight to it. Several: the city page (or the first city) lists them.
   const areaLink = regions.length === 1 ? regionPath(regions[0]) : regions.length ? `/${regions[0].city_slug}` : "/";
   const areaName = regions.length === 1 ? regions[0].name : "Areas";
+  const rehearse = regions.find((r) => REHEARSAL_REGIONS.includes(r.slug));
   return (
     <header className="site-header">
       <div className="wrap">
@@ -35,6 +37,9 @@ export async function Header() {
           <Link href="/venues">Venues</Link>
           <Link href="/artists">Artists</Link>
           <Link href="/genres">Genres</Link>
+          {rehearse && (
+            <Link href={`${regionPath(rehearse)}/rehearsal-studios`}><span className="long">Rehearsal Spaces</span><span className="short" aria-hidden="true">Rehearse</span></Link>
+          )}
           <Link href={areaLink}><span className="long">{areaName}</span><span className="short" aria-hidden="true">Area</span></Link>
         </nav>
       </div>

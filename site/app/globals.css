@@ -40,7 +40,9 @@ img, iframe { max-width: 100%; }
 .nav a:hover { border-bottom-color: var(--sun); color: var(--ink); }
 .nav .short { display: none; }
 @media (max-width: 720px) {
-  .nav { gap: 18px; flex-wrap: nowrap; }
+  .nav { gap: 14px; flex-wrap: nowrap; font-size: 14px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { white-space: nowrap; }
   .nav .long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .nav .short { display: inline; }
 }
@@ -421,3 +423,8 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .studio-facts dd { margin: 0; }
 .studio-facts ul { margin: 0; padding-left: 18px; }
 @media (max-width: 560px) { .studio-facts { grid-template-columns: 1fr; gap: 4px; } .studio-facts dd { margin-bottom: 8px; } }
+
+/* Very narrow phones: fit all six menu items without sideways scrolling */
+@media (max-width: 380px) {
+  .nav { gap: 11px; font-size: 13px; }
+}
