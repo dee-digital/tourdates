@@ -68,7 +68,7 @@ const GIG_SELECT = `
   FROM events e JOIN venues v ON v.id = e.venue_id LEFT JOIN regions r ON r.id = v.region_id`;
 
 export async function upcomingGigs(opts: {
-  venue?: string; artist?: string; suburb?: string; genre?: string; region?: string; days?: number; limit?: number;
+  venue?: string; artist?: string; musician?: string; suburb?: string; genre?: string; region?: string; days?: number; limit?: number;
 } = {}): Promise<Gig[]> {
   const where = [VISIBLE, `e.event_date >= ${TODAY}`, "v.status <> 'hidden'"];
   const params: unknown[] = [];
@@ -81,6 +81,12 @@ export async function upcomingGigs(opts: {
     params.push(opts.artist);
     where.push(`e.id IN (SELECT ea.event_id FROM event_artists ea JOIN artists a ON a.id = ea.artist_id
                 WHERE a.slug = $${params.length})`);
+  }
+  if (opts.musician) { // every band they're in, plus gigs under their own name
+    params.push(opts.musician);
+    where.push(`e.id IN (SELECT ea.event_id FROM event_artists ea JOIN musicians m ON m.slug = $${params.length}
+                WHERE ea.artist_id = m.artist_id
+                   OR ea.artist_id IN (SELECT am.artist_id FROM artist_members am WHERE am.musician_id = m.id))`);
   }
   if (opts.genre) {
     params.push(opts.genre);
@@ -169,7 +175,7 @@ export type ArtistStats = {
 export async function getArtist(slug: string) {
   const artist = await one<Artist>("SELECT * FROM artists WHERE slug = $1", [slug]);
   if (!artist) return null;
-  const [media, stats, billedWith, venues] = await Promise.all([
+  const [media, stats, billedWith, venues, members] = await Promise.all([
     query<Media>(`SELECT kind, external_id, title, published_at FROM artist_media WHERE artist_id = $1
                   ORDER BY published_at DESC NULLS LAST`, [artist.id]),
     one<ArtistStats>(`
@@ -196,8 +202,49 @@ export async function getArtist(slug: string) {
       JOIN events e ON e.id = ea.event_id AND e.publish_state IN ('published','tbc')
       JOIN venues v ON v.id = e.venue_id
       WHERE ea.artist_id = $1 GROUP BY v.slug, v.name, v.suburb ORDER BY gigs DESC, v.name`, [artist.id]),
+    query<Member>(`
+      SELECT m.slug, m.name, am.role, am.source, am.basis,
+             COALESCE((SELECT json_agg(json_build_object('slug', a.slug, 'name', a.name) ORDER BY a.name)
+                       FROM artist_members o JOIN artists a ON a.id = o.artist_id
+                       WHERE o.musician_id = m.id AND o.artist_id <> $1), '[]') AS other_bands
+      FROM artist_members am JOIN musicians m ON m.id = am.musician_id
+      WHERE am.artist_id = $1 ORDER BY am.position, m.name`, [artist.id]),
   ]);
-  return { artist, media, stats: stats!, billedWith, venues };
+  return { artist, media, stats: stats!, billedWith, venues, members };
+}
+
+export type Member = {
+  slug: string; name: string; role: string | null; source: string | null; basis: "web" | "name";
+  /** Other bands on the site they also play in. */
+  other_bands: ArtistRef[];
+};
+
+export type Musician = { id: number; slug: string; name: string; updated_at: string; own: ArtistRef | null };
+
+export async function getMusician(slug: string) {
+  const m = await one<Musician>(`
+    SELECT m.id, m.slug, m.name, m.updated_at,
+           (SELECT json_build_object('slug', a.slug, 'name', a.name) FROM artists a WHERE a.id = m.artist_id) AS own
+    FROM musicians m WHERE m.slug = $1`, [slug]);
+  if (!m) return null;
+  const bands = await query<ArtistRef & { role: string | null; source: string | null; basis: "web" | "name"; upcoming: number }>(`
+    SELECT a.slug, a.name, am.role, am.source, am.basis,
+           (SELECT count(*)::int FROM event_artists ea JOIN events e ON e.id = ea.event_id
+            WHERE ea.artist_id = a.id AND ${VISIBLE} AND e.event_date >= ${TODAY} AND ${LIVE_E}) AS upcoming
+    FROM artist_members am JOIN artists a ON a.id = am.artist_id
+    WHERE am.musician_id = $1 ORDER BY upcoming DESC, a.name`, [m.id]);
+  return { musician: m, bands };
+}
+
+/** Musicians whose bands have a published gig on the site, for static params and the sitemap. */
+export async function listMusicians() {
+  return query<{ slug: string; name: string; bands: number; updated_at: string }>(`
+    SELECT m.slug, m.name, count(DISTINCT am.artist_id)::int AS bands,
+           to_char(m.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS updated_at
+    FROM musicians m JOIN artist_members am ON am.musician_id = m.id
+    WHERE EXISTS (SELECT 1 FROM event_artists ea JOIN events e ON e.id = ea.event_id
+                  WHERE ea.artist_id = am.artist_id AND e.publish_state IN ('published','tbc') AND ${LIVE_E})
+    GROUP BY m.id ORDER BY m.name`);
 }
 
 export async function listArtists(): Promise<(ArtistRef & { next_date: string | null; upcoming: number })[]> {
@@ -383,6 +430,12 @@ export async function sitemapRows() {
     SELECT '/artists/' || a.slug, to_char(a.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM artists a
       WHERE EXISTS (SELECT 1 FROM event_artists ea JOIN events e ON e.id = ea.event_id
                     WHERE ea.artist_id = a.id AND e.publish_state IN ('published','tbc') AND ${LIVE_E})
+    UNION ALL
+    SELECT '/musicians/' || m.slug, to_char(m.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM musicians m
+      WHERE (m.artist_id IS NOT NULL OR (SELECT count(*) FROM artist_members x WHERE x.musician_id = m.id) >= 2)
+        AND EXISTS (SELECT 1 FROM artist_members am JOIN event_artists ea ON ea.artist_id = am.artist_id
+                    JOIN events e ON e.id = ea.event_id
+                    WHERE am.musician_id = m.id AND e.publish_state IN ('published','tbc') AND ${LIVE_E})
     UNION ALL
     SELECT '/venues/' || v.slug, to_char(v.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM venues v WHERE ${LIVE_V}`);
 }

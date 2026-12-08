@@ -428,3 +428,11 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 @media (max-width: 380px) {
   .nav { gap: 11px; font-size: 13px; }
 }
+
+/* Band members (artist pages) and bands (musician pages) */
+.members { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.members li { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line-soft); }
+.members li:last-child { border-bottom: 0; padding-bottom: 0; }
+.members li > a { font-weight: 700; font-size: 16px; }
+.members .role { font-size: 14px; color: var(--muted, #555); }
+.members .also { font-size: 13px; color: var(--muted, #555); }

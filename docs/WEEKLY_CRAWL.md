@@ -91,3 +91,11 @@ region's folder and venues; never touch another region's files.
    region's status is `building`, also report its totals (venues with online lineups, upcoming gigs) against the
    launch bar in `docs/ADD_A_REGION.md`, and say if it's ready to go live. Then report: gigs added, gigs taken down, new venues,
    anything odd (date/weekday mismatches, conflicting prices).
+
+## Band members
+
+Line-ups live in `db/seed/artist_members.csv` (artist, member, role, source, basis, key). Add a band only from a
+published line-up: the band's own site, its agent or label, a reference page or a listing that names who plays.
+No Instagram. Use `basis=name` only when the act's name says who is in it ("Stella & Sophia Julius").
+If a listing names only the frontperson, add just them. If two different people share a name, give one a `key`
+such as `john-smith-drums`. Load with `tourdates members`; `tourdates members --sql` prints the SQL for Neon.

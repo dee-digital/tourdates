@@ -192,3 +192,25 @@ CREATE TABLE IF NOT EXISTS reports (
 -- Artist descriptions carry where they came from, like gigs carry their sightings.
 ALTER TABLE artists ADD COLUMN IF NOT EXISTS bio_source TEXT;
 ALTER TABLE artists ADD COLUMN IF NOT EXISTS bio_basis TEXT;
+
+-- Band members. One row per person, so someone who plays in three local bands has one page
+-- listing all three. `artist_id` links a member who also plays under their own name.
+-- Filled only from db/seed/artist_members.csv: line-ups a band, its agent or a reference page published.
+CREATE TABLE IF NOT EXISTS musicians (
+  id          SERIAL PRIMARY KEY,
+  slug        TEXT UNIQUE NOT NULL,
+  name        TEXT NOT NULL,
+  artist_id   INT REFERENCES artists(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS artist_members (
+  artist_id    INT NOT NULL REFERENCES artists(id) ON DELETE CASCADE,
+  musician_id  INT NOT NULL REFERENCES musicians(id) ON DELETE CASCADE,
+  role         TEXT,                  -- "drums", "lead vocals, guitar"
+  position     INT NOT NULL DEFAULT 0,
+  source       TEXT,                  -- page that lists the line-up; NULL when the act's name says it
+  basis        TEXT NOT NULL CHECK (basis IN ('web','name')),
+  PRIMARY KEY (artist_id, musician_id)
+);
+CREATE INDEX IF NOT EXISTS artist_members_musician ON artist_members (musician_id);

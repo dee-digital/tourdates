@@ -1,4 +1,4 @@
-import type { Artist, Gig, Media, Venue } from "./queries";
+import type { Artist, Gig, Media, Venue, Member } from "./queries";
 import { SITE_URL, clock, entryLabel, isoDateTime, longDate } from "./format";
 import { genre } from "./genres";
 
@@ -114,7 +114,7 @@ function genreNames(a: Artist): string[] {
   return [...new Set([...ours, ...(a.genres ?? []).slice(0, 3)])];
 }
 
-export function artistLd(a: Artist, upcoming: Gig[], media: Media[]): Json {
+export function artistLd(a: Artist, upcoming: Gig[], media: Media[], members: Member[] = []): Json {
   const sameAs = artistSameAs(a);
   const videos = media.filter((m) => m.kind === "youtube_video").slice(0, 3);
   return {
@@ -136,7 +136,32 @@ export function artistLd(a: Artist, upcoming: Gig[], media: Media[]): Json {
         ...(v.published_at ? { uploadDate: v.published_at.replace(" ", "T") } : {}),
       })),
     } : {}),
+    ...(members.length ? {
+      member: members.map((m) => ({
+        "@type": "OrganizationRole",
+        member: { "@type": "Person", "@id": `${SITE_URL}/musicians/${m.slug}#person`, name: m.name, url: `${SITE_URL}/musicians/${m.slug}` },
+        ...(m.role ? { roleName: m.role } : {}),
+      })),
+    } : {}),
     ...(upcoming.length ? { event: upcoming.slice(0, 20).map((g) => eventLd(g, { compact: true })) } : {}),
+  };
+}
+
+export function musicianLd(m: { slug: string; name: string; own: { slug: string } | null },
+  bands: { slug: string; name: string; role: string | null }[]): Json {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${SITE_URL}/musicians/${m.slug}#person`,
+    name: m.name,
+    url: `${SITE_URL}/musicians/${m.slug}`,
+    jobTitle: "Musician",
+    memberOf: bands.map((b) => ({
+      "@type": "OrganizationRole",
+      memberOf: { "@type": "MusicGroup", "@id": `${SITE_URL}/artists/${b.slug}#artist`, name: b.name, url: `${SITE_URL}/artists/${b.slug}` },
+      ...(b.role ? { roleName: b.role } : {}),
+    })),
+    ...(m.own ? { sameAs: [`${SITE_URL}/artists/${m.own.slug}`] } : {}),
   };
 }
 

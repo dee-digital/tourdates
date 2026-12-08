@@ -5,7 +5,7 @@ import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
 import { GigListFlat } from "@/components/GigList";
 import { InstagramPost, SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import { artistLd, breadcrumbLd } from "@/lib/jsonld";
-import { getArtist, listArtists, pastGigs, upcomingGigs } from "@/lib/queries";
+import { getArtist, listArtists, pastGigs, upcomingGigs, type Member } from "@/lib/queries";
 import { genre } from "@/lib/genres";
 import { coverage, liveRegions } from "@/lib/regions";
 import { clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
@@ -44,7 +44,7 @@ export default async function ArtistPage({ params }: Props) {
   const slug = (await params).slug;
   const data = await getArtist(slug);
   if (!data) notFound();
-  const { artist, media, stats, billedWith, venues } = data;
+  const { artist, media, stats, billedWith, venues, members } = data;
   const [upcoming, past] = await Promise.all([upcomingGigs({ artist: slug }), pastGigs({ artist: slug })]);
   if (!upcoming.length && !past.length) notFound();
   const next = upcoming[0];
@@ -56,7 +56,7 @@ export default async function ArtistPage({ params }: Props) {
 
   return (
     <main className="wrap">
-      <JsonLd data={[artistLd(artist, upcoming, media),
+      <JsonLd data={[artistLd(artist, upcoming, media, members),
         breadcrumbLd([{ name: "Artists", path: "/artists" }, { name: artist.name, path: `/artists/${artist.slug}` }])]} />
       <Crumbs items={[{ name: "Artists", path: "/artists" }, { name: artist.name }]} />
 
@@ -141,6 +141,7 @@ export default async function ArtistPage({ params }: Props) {
         </section>
 
         <div className="stack" style={{ gap: 24 }}>
+          {members.length > 0 && <Members name={artist.name} members={members} />}
           {venues.length > 0 && (
             <section aria-labelledby="venues" className="card stack">
               <h2 id="venues" className="h2">Where they play</h2>
@@ -197,5 +198,43 @@ export default async function ArtistPage({ params }: Props) {
         </section>
       )}
     </main>
+  );
+}
+
+function Members({ name, members }: { name: string; members: Member[] }) {
+  const sources = [...new Set(members.map((m) => m.source).filter((x): x is string => !!x))];
+  return (
+    <section aria-labelledby="members" className="card stack">
+      <div className="stack" style={{ gap: 4 }}>
+        <h2 id="members" className="h2">{members.length === 1 ? "Who\u2019s in the band" : "Band members"}</h2>
+        <p className="src">
+          {sources.length ? (
+            <>Line-up as published on{" "}
+              {sources.map((u, i) => (
+                <span key={u}>{i > 0 && (i === sources.length - 1 ? " and " : ", ")}
+                  <a href={u} target="_blank" rel="noopener nofollow">{hostOf(u)}</a></span>
+              ))}
+              {members.length === 1 && `. The rest of ${name} aren\u2019t named there yet`}
+            </>
+          ) : <>As named in the act&apos;s billing</>}
+        </p>
+      </div>
+      <ul className="members">
+        {members.map((m) => (
+          <li key={m.slug}>
+            <Link href={`/musicians/${m.slug}`}>{m.name}</Link>
+            {m.role && <span className="role">{m.role}</span>}
+            {m.other_bands.length > 0 && (
+              <span className="also">Also in{" "}
+                {m.other_bands.map((b, i) => (
+                  <span key={b.slug}>{i > 0 && (i === m.other_bands.length - 1 ? " and " : ", ")}
+                    <Link href={`/artists/${b.slug}`}>{b.name}</Link></span>
+                ))}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
