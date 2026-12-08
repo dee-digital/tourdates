@@ -251,7 +251,7 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
   .day h3 { top: 104px; }
   .tonight { margin: 0 -18px; padding: 20px 18px; }
   .gig-row { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; }
-  .gig-row .entry { grid-column: 2; justify-self: start; flex-direction: row; align-items: center; gap: 12px; }
+  .gig-row .entry { grid-column: 2; justify-self: start; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .cal-menu { left: 0; right: auto; }
   .gig-row .what a.t { font-size: 16px; }
   .tonight-item { grid-template-columns: 1fr; }

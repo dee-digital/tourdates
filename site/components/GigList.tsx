@@ -42,7 +42,7 @@ export function GigRow({ g, hideVenue, showDate }: { g: Gig; hideVenue?: boolean
       <span className="entry">
         {entry && <span className="price">{entry}</span>}
         {upcoming && g.ticket_url && (
-          <a className="tix" href={g.ticket_url} target="_blank" rel="nofollow noopener">Tickets</a>
+          <a className="tix" href={g.ticket_url} target="_blank" rel="nofollow noopener">Get Tickets</a>
         )}
         {upcoming && <AddToCalendar g={g} compact />}
       </span>

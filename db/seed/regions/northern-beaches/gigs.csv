@@ -83,7 +83,7 @@ date,time,artist,event,venue,entry,instagram,about,source,tickets
 2027-01-17,Doors 8pm,Cosmic Psychos,,Avalon Beach RSL,,,,https://songkick.com/venues/119219-avalon-beach-rsl-club,
 2027-01-21,10:30am,DJ KitKat,,Dee Why RSL,$12,,,https://deewhyrsl.com.au/whats-on/,https://au.patronbase.com/_DeeWhyRSL/Productions/2683/Performances
 2027-01-28,Doors 8:30pm,RUBY FIELDS,,Avalon Beach RSL,,,,https://songkick.com/venues/119219-avalon-beach-rsl-club,
-2027-02-06,,THORNHILL,,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,
+2027-02-06,,THORNHILL,,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,https://felonsbrewingco.com.au/blogs/felons-barrel-room/thornhill
 2027-02-11,8pm,Manpower Australia,,Dee Why RSL,$47,,,https://deewhyrsl.com.au/whats-on/,https://au.patronbase.com/_DeeWhyRSL/Productions/2674/Performances
 2027-02-11,7pm,Felipe Baldomir,,Bombies (Harbord Hotel rooftop),$42.75,,,https://www.songkick.com/venues/4612122-bombies-freshwater,https://tickets.oztix.com.au/outlet/event/83ddc7ef-6c54-416e-9944-667be387814b
 2027-02-13,8:30pm,Don't Change – Ultimate INXS,,Dee Why RSL,$39,,INXS tribute show,https://deewhyrsl.com.au/whats-on/,https://au.patronbase.com/_DeeWhyRSL/Productions/2669/Performances
@@ -164,8 +164,8 @@ date,time,artist,event,venue,entry,instagram,about,source,tickets
 2026-12-19,,Kid Kenobi,PLUMP DJs + Friends,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,
 2026-12-19,,A-Tonez,PLUMP DJs + Friends,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,
 2026-12-19,,B Side,PLUMP DJs + Friends,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,
-2027-02-06,,VARIALS,THORNHILL,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,
-2027-02-06,,HEADWRECK,THORNHILL,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,
+2027-02-06,,VARIALS,THORNHILL,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,https://felonsbrewingco.com.au/blogs/felons-barrel-room/thornhill
+2027-02-06,,HEADWRECK,THORNHILL,Felons Barrel Room,,,,https://felonsbrewingco.com.au/pages/felons-barrel-room,https://felonsbrewingco.com.au/blogs/felons-barrel-room/thornhill
 2026-12-30,,Chaos in the CBD,,Felons Barrel Room,Ticketed,,18+; deep house DJ duo of brothers Ben and Louis Helliker-Hales,https://felonsbrewingco.com.au/pages/felons-barrel-room,https://drop.cobrand.com/d/JacksonStreet/Chaos
 2027-01-15,7pm,Back to the Mac,Back to the Mac – The Fleetwood Mac Experience,Felons Barrel Room,,,Fleetwood Mac tribute show,https://allevents.in/manly-ns/music,
 2026-12-04,6pm–9pm,Barb B,,Harbord Diggers,,,,https://www.harborddiggers.com.au/weekly-activities/live-music,
@@ -276,9 +276,9 @@ date,time,artist,event,venue,entry,instagram,about,source,tickets
 2027-06-06,2pm,Digger Revell,Golden Days of Aussie Rock n Roll,Glen Street Theatre,"Adult $79.50, concession $74.50",,,https://www.glenstreet.com.au/whats-on,
 2027-07-24,7:30pm,Queen Bohemian Rhapsody,Queen Bohemian Rhapsody,Glen Street Theatre,"Adult $80, concession $75, under 16 $49",,"Queen tribute, with Thomas Crane as Freddie Mercury",https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/171670
 2027-07-31,7:30pm,Mix Tape Road Trip,Mix Tape Road Trip: That 70's Music Show,Glen Street Theatre,"Adult $79.50, concession $77.50",,70s hits played live,https://www.glenstreet.com.au/whats-on,https://gst1.sales.ticketsearch.com/sales/salesevent/172826
-2027-08-04,2pm,Sydney Musical & Opera Society,An Evening with Lerner & Loewe,Glen Street Theatre,"Adult $79, concession $75, under 16 $50",,,https://www.glenstreet.com.au/whats-on,
-2027-08-05,2pm,Sydney Musical & Opera Society,An Evening with Lerner & Loewe,Glen Street Theatre,"Adult $79, concession $75, under 16 $50",,,https://www.glenstreet.com.au/whats-on,
-2027-08-06,2pm,Sydney Musical & Opera Society,An Evening with Lerner & Loewe,Glen Street Theatre,"Adult $79, concession $75, under 16 $50",,,https://www.glenstreet.com.au/whats-on,
+2027-08-04,2pm,Sydney Musical & Opera Society,An Evening with Lerner & Loewe,Glen Street Theatre,"Adult $79, concession $75, under 16 $50",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/evening-lerner-loewe
+2027-08-05,2pm,Sydney Musical & Opera Society,An Evening with Lerner & Loewe,Glen Street Theatre,"Adult $79, concession $75, under 16 $50",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/evening-lerner-loewe
+2027-08-06,2pm,Sydney Musical & Opera Society,An Evening with Lerner & Loewe,Glen Street Theatre,"Adult $79, concession $75, under 16 $50",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/evening-lerner-loewe
 2027-08-07,8pm,Danny Stain,The Songs Of The Highway Men,Glen Street Theatre,"Adult $68, concession $64, under 16 $40",,,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/171660
 2027-08-13,7:30pm,Bon Jovi: The Last Rockstar,Bon Jovi: The Last Rockstar,Glen Street Theatre,"$79, under 16 $55",,Bon Jovi tribute,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/172823
 2027-08-14,2pm,Joey Fimmano,Music of the Night,Glen Street Theatre,"Adult $84.95, concession $79.95, under 16 $69.95",,,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/171769
@@ -291,10 +291,10 @@ date,time,artist,event,venue,entry,instagram,about,source,tickets
 2027-09-02,7:30pm,Dean Bourne,Robertson Brothers: The Everly Brothers & Roy Orbison,Glen Street Theatre,$79,,,https://www.glenstreet.com.au/whats-on,
 2027-09-03,7:30pm,The Medicine Show Revival,The Best of Dr Hook,Glen Street Theatre,"$79, under 16 $55",,,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/172820
 2027-09-04,7:30pm,Sing A Long ABBA,Sing A Long ABBA,Glen Street Theatre,"Adult $84.90, concession and under 16 $79.90",,ABBA sing-along with a five-piece band,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/171671
-2027-09-10,7:30pm,Marcia Hines,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,
-2027-09-10,7:30pm,Carmen Smith and the Hot Stuff Band,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,
-2027-09-11,7:30pm,Marcia Hines,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,
-2027-09-11,7:30pm,Carmen Smith and the Hot Stuff Band,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,
+2027-09-10,7:30pm,Marcia Hines,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/marcia-sings-donna
+2027-09-10,7:30pm,Carmen Smith and the Hot Stuff Band,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/marcia-sings-donna
+2027-09-11,7:30pm,Marcia Hines,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/marcia-sings-donna
+2027-09-11,7:30pm,Carmen Smith and the Hot Stuff Band,Marcia Sings Donna,Glen Street Theatre,"Adult $85, concession $80",,,https://www.glenstreet.com.au/whats-on,https://www.glenstreet.com.au/whats-on/marcia-sings-donna
 2027-10-09,7:30pm,Creedence Clearwater Collective,Creedence Clearwater Collective,Glen Street Theatre,"Adult $79, concession $74, under 16 $49",,Creedence Clearwater Revival tribute,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/171515
 2027-10-17,2pm,Mark Shelley,The Sounds of Simon & Garfunkel,Glen Street Theatre,"Adult $79.50, concession $76.50",,,https://www.glenstreet.com.au/whats-on,https://GST1.sales.ticketsearch.com/sales/salesevent/171672
 2027-10-17,2pm,Peter O'Regan,The Sounds of Simon & Garfunkel,Glen Street Theatre,"Adult $79.50, concession $76.50",,,https://www.glenstreet.com.au/whats-on,

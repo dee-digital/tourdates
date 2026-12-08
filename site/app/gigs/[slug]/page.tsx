@@ -108,7 +108,7 @@ export default async function GigPage({ params }: Props) {
           )}
           {g.description && <p className="lede">{g.description}</p>}
           <div className="actions">
-            {g.ticket_url && <a className="btn" href={g.ticket_url} target="_blank" rel="nofollow noopener">Tickets</a>}
+            {g.ticket_url && <a className="btn" href={g.ticket_url} target="_blank" rel="nofollow noopener">Get Tickets</a>}
             {g.sources[0] && <a className="btn ghost" href={g.sources[0].url} target="_blank" rel="nofollow noopener">See the original listing</a>}
           </div>
           {!past && g.status === "scheduled" && (
