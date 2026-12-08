@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "@/components/Link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { regionPath, suburbPath } from "@/lib/regions";
 import VenueMapCard from "@/components/VenueMapCard";
 import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
@@ -23,6 +23,11 @@ export async function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Venues merged into another one: the old page redirects to the venue that replaced it.
+const MERGED: Record<string, string> = {
+  "manly-wharf-hotel": "felons-manly", // Wharf Bar became Felons Manly in Oct 2024
+};
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
   const data = await getVenue(slug);
@@ -39,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function VenuePage({ params }: Props) {
   const slug = (await params).slug;
+  if (MERGED[slug]) permanentRedirect(`/venues/${MERGED[slug]}`);
   const data = await getVenue(slug);
   if (!data) notFound();
   const { venue, stats, regulars, sources } = data;
