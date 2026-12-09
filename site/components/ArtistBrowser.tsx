@@ -68,7 +68,6 @@ export default function ArtistBrowser({
 }: { artists: ArtistListing[]; recent: ArtistListing[]; zones?: Zone[]; today: string }) {
   const [area, setArea] = useState<string | null>(null);
   const [free, setFree] = useState(false);
-  const [originals, setOriginals] = useState(false);
   const [genre, setGenre] = useState<GenreKey | null>(null);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<Sort>("soon");
@@ -81,7 +80,6 @@ export default function ArtistBrowser({
     const a = p.get("area");
     if (a && zones.some((x) => x.key === a)) setArea(a);
     if (p.get("free") === "1") setFree(true);
-    if (p.get("originals") === "1") setOriginals(true);
     const g = p.get("genre");
     if (isGenreKey(g)) setGenre(g);
     setQ(p.get("q") ?? "");
@@ -96,18 +94,17 @@ export default function ArtistBrowser({
     const p = new URLSearchParams();
     if (area) p.set("area", area);
     if (free) p.set("free", "1");
-    if (originals) p.set("originals", "1");
     if (genre) p.set("genre", genre);
     if (q.trim()) p.set("q", q.trim());
     if (sort !== "soon") p.set("sort", sort);
     const qs = p.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [area, free, originals, genre, q, sort, ready]);
+  }, [area, free, genre, q, sort, ready]);
 
   const needle = fold(q);
   const zone = zones.find((z) => z.key === area);
   const actOk = (a: ArtistListing) =>
-    (!originals || !a.genres.includes("covers")) && (!needle || fold(a.name).includes(needle));
+    !needle || fold(a.name).includes(needle);
 
   // Each act with only the dates that pass the area and entry filters; acts left with none drop out.
   // (Dates are left to the gigs page; this page is about who, so it only drops dates that have passed.)
@@ -120,7 +117,7 @@ export default function ArtistBrowser({
       if (dates.length) out.push({ a, dates });
     }
     return out;
-  }, [artists, today, zone, free, originals, needle]);
+  }, [artists, today, zone, free, needle]);
 
   const genreCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -138,17 +135,16 @@ export default function ArtistBrowser({
   const letters = useMemo(() => new Set(shown.map(({ a }) => letterOf(a.name))), [shown]);
   const jump = (l: string) => document.getElementById(`letter-${l === "#" ? "num" : l}`)?.scrollIntoView({ block: "start" });
 
-  // Acts with nothing coming up only answer to the name, genre and originals filters.
+  // Acts with nothing coming up only answer to the name and genre filters.
   const dateFiltered = area !== null || free;
   const recentShown = dateFiltered ? [] : recent.filter((a) => actOk(a) && (!genre || a.genres.includes(genre)));
-  const anyFilter = dateFiltered || originals || genre !== null || needle !== "";
+  const anyFilter = dateFiltered || genre !== null || needle !== "";
 
-  const clear = () => { setArea(null); setFree(false); setOriginals(false); setGenre(null); setQ(""); };
+  const clear = () => { setArea(null); setFree(false); setGenre(null); setQ(""); };
 
   const summary = "with gigs coming up"
     + (area ? ` in ${zone?.label ?? ""}` : "")
     + (genre ? `, ${genreOf(genre)!.label}` : "")
-    + (originals ? ", originals only" : "")
     + (free ? ", free entry" : "")
     + (needle ? `, matching “${q.trim()}”` : "");
 
@@ -164,8 +160,6 @@ export default function ArtistBrowser({
               </button>
             ))}
             <button type="button" className="fchip soft" aria-pressed={free} onClick={() => setFree(!free)}>Free entry</button>
-            <button type="button" className="fchip soft" aria-pressed={originals} title="Hide covers, tribute and party bands"
-              onClick={() => setOriginals(!originals)}>Originals only</button>
           </div>
           <label className="afind">
             <span className="sr-only">Filter acts by name</span>
