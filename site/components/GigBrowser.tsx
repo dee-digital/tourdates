@@ -25,7 +25,7 @@ const WHEN: { key: When; label: string }[] = [
 
 const TZ = "Australia/Sydney";
 
-function addDays(iso: string, n: number): string {
+export function addDays(iso: string, n: number): string {
   const d = new Date(`${iso}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
@@ -36,7 +36,7 @@ function weekday(iso: string): number {
 }
 
 /** Friday to Sunday: this one if we're in it, otherwise the next. */
-function weekendRange(today: string): [string, string] {
+export function weekendRange(today: string): [string, string] {
   const wd = weekday(today);
   if (wd === 5 || wd === 6 || wd === 0) {
     const toSunday = wd === 0 ? 0 : 7 - wd;
@@ -73,7 +73,7 @@ function inWhen(g: Gig, when: When, today: string): boolean {
   }
 }
 
-function sydneyNow(): { today: string; minutes: number } {
+export function sydneyNow(): { today: string; minutes: number } {
   const now = new Date();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(now);
   const parts = new Intl.DateTimeFormat("en-AU", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
@@ -83,7 +83,8 @@ function sydneyNow(): { today: string; minutes: number } {
   return { today, minutes: h * 60 + m };
 }
 
-function inZone(g: Gig, z: Zone): boolean {
+/** Whether a gig (or anything with a suburb and region) is in an area chip's patch. */
+export function inZone(g: { suburb: string; region_slug: string | null }, z: Zone): boolean {
   if (z.region) return g.region_slug === z.region;
   const suburb = g.suburb.trim().toLowerCase();
   return (z.suburbs ?? []).some((s) => s.toLowerCase() === suburb);

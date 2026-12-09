@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "@/components/Link";
 import { Crumbs } from "@/components/Chrome";
-import { listArtists } from "@/lib/queries";
-import { shortDate } from "@/lib/format";
-import { coverage, liveRegions } from "@/lib/regions";
+import ArtistBrowser from "@/components/ArtistBrowser";
+import { listArtistsForBrowser } from "@/lib/queries";
+import { todaySydney } from "@/lib/format";
+import { coverage, liveRegions, regionZones } from "@/lib/regions";
 
 export const revalidate = 3600;
 
@@ -17,24 +17,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ArtistsPage() {
-  const [artists, regions] = await Promise.all([listArtists(), liveRegions()]);
+  const [all, regions] = await Promise.all([listArtistsForBrowser(), liveRegions()]);
+  const artists = all.filter((a) => a.dates.length > 0);
+  // Acts with nothing coming up stay linked (their pages still exist), latest first, below the main list.
+  const recent = all.filter((a) => a.dates.length === 0 && a.last_date)
+    .sort((x, y) => (y.last_date ?? "").localeCompare(x.last_date ?? "") || x.name.localeCompare(y.name));
+  // One region: its own area filters. Several: filter by region instead.
+  const zones = regions.length === 1 ? regions[0].zones : regionZones(regions);
   return (
     <main className="wrap">
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "Artists" }]} />
       <div className="stack">
         <h1 className="title">Artists with gigs {coverage(regions, false)}</h1>
-        <p className="lede">{artists.length} acts with gigs coming up.</p>
+        <p className="lede">{artists.length} acts with gigs coming up. Narrow it down by genre, area or when they&rsquo;re playing.</p>
       </div>
-      <section className="card">
-        <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-          {artists.map((a) => (
-            <li key={a.slug} className="gig-row" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-              <span className="what"><Link className="t" href={`/artists/${a.slug}`}>{a.name}</Link></span>
-              <span className="entry">{a.next_date ? `Next: ${shortDate(a.next_date)}` : ""}{a.upcoming > 1 ? ` · ${a.upcoming} dates` : ""}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <ArtistBrowser artists={artists} recent={recent} zones={zones} today={todaySydney()} />
     </main>
   );
 }
