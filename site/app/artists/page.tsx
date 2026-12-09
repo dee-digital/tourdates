@@ -29,7 +29,7 @@ export default async function ArtistsPage() {
       <Crumbs items={[{ name: "Home", path: "/" }, { name: "Artists" }]} />
       <div className="stack">
         <h1 className="title">Artists with gigs {coverage(regions, false)}</h1>
-        <p className="lede">{artists.length} acts with gigs coming up. Narrow it down by genre, area or when they&rsquo;re playing.</p>
+        <p className="lede">{artists.length} acts with gigs coming up. Narrow it down by genre or area, or find an act by name.</p>
       </div>
       <ArtistBrowser artists={artists} recent={recent} zones={zones} today={todaySydney()} />
     </main>

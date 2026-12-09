@@ -6,15 +6,7 @@ import type { ArtistDate, ArtistListing } from "@/lib/queries";
 import type { Zone } from "@/lib/regions";
 import { shortDate } from "@/lib/format";
 import { GENRES, type GenreKey, genre as genreOf, isGenreKey } from "@/lib/genres";
-import { addDays, inZone, sydneyNow, weekendRange } from "./GigBrowser";
-
-type When = "all" | "weekend" | "week";
-
-const WHEN: { key: When; label: string }[] = [
-  { key: "all", label: "Any time" },
-  { key: "weekend", label: "This weekend" },
-  { key: "week", label: "Next 7 days" },
-];
+import { inZone, sydneyNow } from "./GigBrowser";
 
 type Sort = "soon" | "az" | "most" | "new";
 
@@ -50,13 +42,6 @@ function dayMonth(iso: string): string {
   return shortDate(iso).split(" ").slice(1).join(" ");
 }
 
-function inWhen(d: string, when: When, today: string): boolean {
-  if (d < today) return false;
-  if (when === "weekend") { const [a, b] = weekendRange(today); return d >= a && d <= b; }
-  if (when === "week") return d <= addDays(today, 6);
-  return true;
-}
-
 /** Lower case with accents and punctuation stripped, so "beyonce" finds "Beyoncé" and "ac dc" finds "AC/DC". */
 function fold(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -81,7 +66,6 @@ function ArtistRow({ a, dates, showAdded }: { a: ArtistListing; dates?: ArtistDa
 export default function ArtistBrowser({
   artists, recent, zones = [], today: serverToday,
 }: { artists: ArtistListing[]; recent: ArtistListing[]; zones?: Zone[]; today: string }) {
-  const [when, setWhen] = useState<When>("all");
   const [area, setArea] = useState<string | null>(null);
   const [free, setFree] = useState(false);
   const [originals, setOriginals] = useState(false);
@@ -94,8 +78,6 @@ export default function ArtistBrowser({
   // After the first render (which matches the server), apply the link's filters and the real date.
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
-    const w = p.get("when") as When | null;
-    if (w && WHEN.some((x) => x.key === w)) setWhen(w);
     const a = p.get("area");
     if (a && zones.some((x) => x.key === a)) setArea(a);
     if (p.get("free") === "1") setFree(true);
@@ -112,7 +94,6 @@ export default function ArtistBrowser({
   useEffect(() => {
     if (!ready) return;
     const p = new URLSearchParams();
-    if (when !== "all") p.set("when", when);
     if (area) p.set("area", area);
     if (free) p.set("free", "1");
     if (originals) p.set("originals", "1");
@@ -121,24 +102,25 @@ export default function ArtistBrowser({
     if (sort !== "soon") p.set("sort", sort);
     const qs = p.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [when, area, free, originals, genre, q, sort, ready]);
+  }, [area, free, originals, genre, q, sort, ready]);
 
   const needle = fold(q);
   const zone = zones.find((z) => z.key === area);
   const actOk = (a: ArtistListing) =>
     (!originals || !a.genres.includes("covers")) && (!needle || fold(a.name).includes(needle));
 
-  // Each act with only the dates that pass the date, area and entry filters; acts left with none drop out.
+  // Each act with only the dates that pass the area and entry filters; acts left with none drop out.
+  // (Dates are left to the gigs page; this page is about who, so it only drops dates that have passed.)
   // Genre is applied after, so each genre chip can show how many acts it would leave.
   const unGenred = useMemo(() => {
     const out: Row[] = [];
     for (const a of artists) {
       if (!actOk(a)) continue;
-      const dates = a.dates.filter((d) => inWhen(d.d, when, today) && (!zone || inZone(d, zone)) && (!free || d.free));
+      const dates = a.dates.filter((d) => d.d >= today && (!zone || inZone(d, zone)) && (!free || d.free));
       if (dates.length) out.push({ a, dates });
     }
     return out;
-  }, [artists, when, today, zone, free, originals, needle]);
+  }, [artists, today, zone, free, originals, needle]);
 
   const genreCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -157,17 +139,14 @@ export default function ArtistBrowser({
   const jump = (l: string) => document.getElementById(`letter-${l === "#" ? "num" : l}`)?.scrollIntoView({ block: "start" });
 
   // Acts with nothing coming up only answer to the name, genre and originals filters.
-  const dateFiltered = when !== "all" || area !== null || free;
+  const dateFiltered = area !== null || free;
   const recentShown = dateFiltered ? [] : recent.filter((a) => actOk(a) && (!genre || a.genres.includes(genre)));
   const anyFilter = dateFiltered || originals || genre !== null || needle !== "";
 
-  const clear = () => { setWhen("all"); setArea(null); setFree(false); setOriginals(false); setGenre(null); setQ(""); };
+  const clear = () => { setArea(null); setFree(false); setOriginals(false); setGenre(null); setQ(""); };
 
-  const label = WHEN.find((w) => w.key === when)!.label.toLowerCase();
-  const summary = [
-    when === "weekend" ? `playing ${label}` : when === "week" ? "playing in the next 7 days" : "with gigs coming up",
-    area ? `in ${zone?.label ?? ""}` : "",
-  ].filter(Boolean).join(" ")
+  const summary = "with gigs coming up"
+    + (area ? ` in ${zone?.label ?? ""}` : "")
     + (genre ? `, ${genreOf(genre)!.label}` : "")
     + (originals ? ", originals only" : "")
     + (free ? ", free entry" : "")
@@ -178,27 +157,20 @@ export default function ArtistBrowser({
       <div className="filters" role="group" aria-label="Filter artists">
         <div className="frow">
           <div className="chip-row">
-            {WHEN.map((w) => (
-              <button key={w.key} type="button" className="fchip" aria-pressed={when === w.key} onClick={() => setWhen(w.key)}>
-                {w.label}
+            {zones.map((a) => (
+              <button key={a.key} type="button" className="fchip soft" title={a.hint} aria-pressed={area === a.key}
+                onClick={() => setArea(area === a.key ? null : a.key)}>
+                {a.label}
               </button>
             ))}
+            <button type="button" className="fchip soft" aria-pressed={free} onClick={() => setFree(!free)}>Free entry</button>
+            <button type="button" className="fchip soft" aria-pressed={originals} title="Hide covers, tribute and party bands"
+              onClick={() => setOriginals(!originals)}>Originals only</button>
           </div>
           <label className="afind">
             <span className="sr-only">Filter acts by name</span>
             <input type="search" placeholder="Filter acts by name…" value={q} onChange={(e) => setQ(e.target.value)} />
           </label>
-        </div>
-        <div className="chip-row">
-          {zones.map((a) => (
-            <button key={a.key} type="button" className="fchip soft" title={a.hint} aria-pressed={area === a.key}
-              onClick={() => setArea(area === a.key ? null : a.key)}>
-              {a.label}
-            </button>
-          ))}
-          <button type="button" className="fchip soft" aria-pressed={free} onClick={() => setFree(!free)}>Free entry</button>
-          <button type="button" className="fchip soft" aria-pressed={originals} title="Hide covers, tribute and party bands"
-            onClick={() => setOriginals(!originals)}>Originals only</button>
         </div>
         {sort === "az" && shown.length > 0 && (
           <nav className="az-bar" aria-label="Jump to letter">
