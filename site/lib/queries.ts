@@ -261,31 +261,26 @@ export async function listArtists(): Promise<(ArtistRef & { next_date: string | 
     GROUP BY a.slug, a.name ORDER BY upcoming DESC, a.name`);
 }
 
-/** One upcoming date for an act, with just enough to filter the artists page by. */
-export type ArtistDate = { d: string; free: boolean | null; suburb: string; region_slug: string | null };
-
 export type ArtistListing = ArtistRef & {
   genres: string[];
-  /** Upcoming dates, soonest first. Empty for acts that have only played already. */
-  dates: ArtistDate[];
+  /** Upcoming gig dates, soonest first. Empty for acts with nothing listed. */
+  dates: string[];
   /** Their most recent gig that has been and gone. */
   last_date: string | null;
   /** The Sydney date we first listed them, for the "New to the site" sort. */
   added: string;
 };
 
-/** Every act on the site with their upcoming dates, for the filterable artists page. */
+/** Every act we've listed a gig for, with their upcoming dates, for the artists directory. */
 export async function listArtistsForBrowser(): Promise<ArtistListing[]> {
   return query(`
     SELECT a.slug, a.name, a.genre_keys AS genres,
-           COALESCE(json_agg(json_build_object('d', e.event_date::text, 'free', e.is_free,
-                      'suburb', v.suburb, 'region_slug', r.slug) ORDER BY e.event_date)
-                    FILTER (WHERE e.event_date >= ${TODAY}), '[]') AS dates,
+           COALESCE(array_agg(e.event_date::text ORDER BY e.event_date)
+                    FILTER (WHERE e.event_date >= ${TODAY}), '{}') AS dates,
            max(e.event_date) FILTER (WHERE e.event_date < ${TODAY})::text AS last_date,
            (a.created_at AT TIME ZONE 'Australia/Sydney')::date::text AS added
     FROM artists a JOIN event_artists ea ON ea.artist_id = a.id
     JOIN events e ON e.id = ea.event_id AND ${VISIBLE} AND ${LIVE_E}
-    JOIN venues v ON v.id = e.venue_id LEFT JOIN regions r ON r.id = v.region_id
     GROUP BY a.id, a.slug, a.name, a.genre_keys, a.created_at
     ORDER BY a.name`);
 }
