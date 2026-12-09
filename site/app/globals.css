@@ -202,10 +202,25 @@ h1.title { font-weight: 300; font-size: clamp(34px, 5vw, 54px); line-height: 1.0
 .recent > summary { cursor: pointer; font-weight: 700; color: var(--ink); }
 .recent > summary small { font-weight: 600; color: var(--muted); margin-left: 6px; }
 .recent[open] > summary { margin-bottom: 8px; }
+.count-tools { display: flex; align-items: center; gap: 18px; }
+.sort { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.sort select { font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); background: var(--white);
+  border: 1px solid var(--line); padding: 7px 10px; cursor: pointer; }
+.sort select:focus { outline: 2px solid var(--sun); border-color: var(--sun); }
+.az-bar { display: flex; flex-wrap: wrap; gap: 2px; }
+.az-bar button { font: inherit; font-size: 14px; font-weight: 700; min-width: 30px; height: 32px; padding: 0 6px;
+  background: none; border: 0; color: var(--ink); cursor: pointer; }
+.az-bar button:hover:not(:disabled) { background: var(--sun-soft); }
+.az-bar button:disabled { color: var(--line); cursor: default; }
+.az-head { font-size: 13px; font-weight: 800; letter-spacing: .08em; color: var(--sea); padding: 18px 0 6px;
+  border-top: 1px solid var(--line); scroll-margin-top: 250px; }
+.az-head:first-child { padding-top: 0; border-top: 0; }
 @media (max-width: 720px) {
   .frow { flex-direction: column; align-items: stretch; }
   .frow > .chip-row { width: 100%; }
   .afind { order: -1; flex: 1 1 auto; margin-left: 0; }
+  .az-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 0 12px; }
+  .az-head { scroll-margin-top: 200px; }
 }
 .map-btn { padding: 8px 18px; border: 2px solid var(--ink); color: var(--ink); background: var(--white);
   font-size: 15px; font-weight: 800; text-decoration: none; white-space: nowrap; }

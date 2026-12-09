@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "@/components/Link";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import type { ArtistDate, ArtistListing } from "@/lib/queries";
 import type { Zone } from "@/lib/regions";
 import { shortDate } from "@/lib/format";
@@ -16,6 +16,40 @@ const WHEN: { key: When; label: string }[] = [
   { key: "week", label: "Next 7 days" },
 ];
 
+type Sort = "soon" | "az" | "most" | "new";
+
+const SORTS: { key: Sort; label: string }[] = [
+  { key: "soon", label: "Playing soonest" },
+  { key: "az", label: "A–Z" },
+  { key: "most", label: "Most gigs coming up" },
+  { key: "new", label: "New to the site" },
+];
+
+const LETTERS = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+
+/** "A" to "Z", or "#" for names that start with a number or symbol. */
+function letterOf(name: string): string {
+  const c = fold(name).charAt(0).toUpperCase();
+  return c >= "A" && c <= "Z" ? c : "#";
+}
+
+const byName = (x: ArtistListing, y: ArtistListing) =>
+  x.name.localeCompare(y.name, "en-AU", { sensitivity: "base", numeric: true });
+
+type Row = { a: ArtistListing; dates: ArtistDate[] };
+
+const COMPARE: Record<Sort, (x: Row, y: Row) => number> = {
+  soon: (x, y) => x.dates[0].d.localeCompare(y.dates[0].d) || y.dates.length - x.dates.length || byName(x.a, y.a),
+  az: (x, y) => byName(x.a, y.a),
+  most: (x, y) => y.dates.length - x.dates.length || x.dates[0].d.localeCompare(y.dates[0].d) || byName(x.a, y.a),
+  new: (x, y) => y.a.added.localeCompare(x.a.added) || x.dates[0].d.localeCompare(y.dates[0].d) || byName(x.a, y.a),
+};
+
+/** "3 Dec" */
+function dayMonth(iso: string): string {
+  return shortDate(iso).split(" ").slice(1).join(" ");
+}
+
 function inWhen(d: string, when: When, today: string): boolean {
   if (d < today) return false;
   if (when === "weekend") { const [a, b] = weekendRange(today); return d >= a && d <= b; }
@@ -28,10 +62,13 @@ function fold(s: string): string {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-function ArtistRow({ a, dates }: { a: ArtistListing; dates?: ArtistDate[] }) {
+function ArtistRow({ a, dates, showAdded }: { a: ArtistListing; dates?: ArtistDate[]; showAdded?: boolean }) {
   return (
     <li className="gig-row" style={{ gridTemplateColumns: "minmax(0,1fr) auto" }}>
-      <span className="what"><Link className="t" href={`/artists/${a.slug}`}>{a.name}</Link></span>
+      <span className="what">
+        <Link className="t" href={`/artists/${a.slug}`}>{a.name}</Link>
+        {showAdded && <span className="where">First listed {dayMonth(a.added)}</span>}
+      </span>
       <span className="entry">
         {dates
           ? `Next: ${shortDate(dates[0].d)}${dates.length > 1 ? ` · ${dates.length} dates` : ""}`
@@ -50,6 +87,7 @@ export default function ArtistBrowser({
   const [originals, setOriginals] = useState(false);
   const [genre, setGenre] = useState<GenreKey | null>(null);
   const [q, setQ] = useState("");
+  const [sort, setSort] = useState<Sort>("soon");
   const [today, setToday] = useState(serverToday);
   const [ready, setReady] = useState(false);
 
@@ -65,6 +103,8 @@ export default function ArtistBrowser({
     const g = p.get("genre");
     if (isGenreKey(g)) setGenre(g);
     setQ(p.get("q") ?? "");
+    const so = p.get("sort") as Sort | null;
+    if (so && SORTS.some((x) => x.key === so)) setSort(so);
     setToday(sydneyNow().today);
     setReady(true);
   }, []);
@@ -78,9 +118,10 @@ export default function ArtistBrowser({
     if (originals) p.set("originals", "1");
     if (genre) p.set("genre", genre);
     if (q.trim()) p.set("q", q.trim());
+    if (sort !== "soon") p.set("sort", sort);
     const qs = p.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [when, area, free, originals, genre, q, ready]);
+  }, [when, area, free, originals, genre, q, sort, ready]);
 
   const needle = fold(q);
   const zone = zones.find((z) => z.key === area);
@@ -90,7 +131,7 @@ export default function ArtistBrowser({
   // Each act with only the dates that pass the date, area and entry filters; acts left with none drop out.
   // Genre is applied after, so each genre chip can show how many acts it would leave.
   const unGenred = useMemo(() => {
-    const out: { a: ArtistListing; dates: ArtistDate[] }[] = [];
+    const out: Row[] = [];
     for (const a of artists) {
       if (!actOk(a)) continue;
       const dates = a.dates.filter((d) => inWhen(d.d, when, today) && (!zone || inZone(d, zone)) && (!free || d.free));
@@ -108,9 +149,12 @@ export default function ArtistBrowser({
 
   const shown = useMemo(
     () => (genre ? unGenred.filter(({ a }) => a.genres.includes(genre)) : unGenred)
-      .slice().sort((x, y) => y.dates.length - x.dates.length || x.a.name.localeCompare(y.a.name)),
-    [unGenred, genre],
+      .slice().sort(COMPARE[sort]),
+    [unGenred, genre, sort],
   );
+  // A–Z: the letters that have acts, for the jump bar and the headings in the list.
+  const letters = useMemo(() => new Set(shown.map(({ a }) => letterOf(a.name))), [shown]);
+  const jump = (l: string) => document.getElementById(`letter-${l === "#" ? "num" : l}`)?.scrollIntoView({ block: "start" });
 
   // Acts with nothing coming up only answer to the name, genre and originals filters.
   const dateFiltered = when !== "all" || area !== null || free;
@@ -156,6 +200,14 @@ export default function ArtistBrowser({
           <button type="button" className="fchip soft" aria-pressed={originals} title="Hide covers, tribute and party bands"
             onClick={() => setOriginals(!originals)}>Originals only</button>
         </div>
+        {sort === "az" && shown.length > 0 && (
+          <nav className="az-bar" aria-label="Jump to letter">
+            {LETTERS.map((l) => (
+              <button key={l} type="button" disabled={!letters.has(l)} onClick={() => jump(l)}
+                aria-label={l === "#" ? "Numbers and symbols" : l}>{l}</button>
+            ))}
+          </nav>
+        )}
       </div>
       {genreChips.length > 1 && (
         <div className="chip-row genres" role="group" aria-label="Genre">
@@ -179,13 +231,31 @@ export default function ArtistBrowser({
         <p className="count" aria-live="polite">
           {shown.length} act{shown.length === 1 ? "" : "s"} {summary}
         </p>
-        {anyFilter && <button type="button" className="clear-btn" onClick={clear}>Clear filters</button>}
+        <div className="count-tools">
+          {anyFilter && <button type="button" className="clear-btn" onClick={clear}>Clear filters</button>}
+          <label className="sort">
+            <span>Sort</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+              {SORTS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+            </select>
+          </label>
+        </div>
       </div>
+
 
       <section className="card">
         {shown.length ? (
           <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-            {shown.map(({ a, dates }) => <ArtistRow key={a.slug} a={a} dates={dates} />)}
+            {shown.map(({ a, dates }, i) => {
+              const l = letterOf(a.name);
+              const head = sort === "az" && (i === 0 || letterOf(shown[i - 1].a.name) !== l);
+              return (
+                <Fragment key={a.slug}>
+                  {head && <li className="az-head" id={`letter-${l === "#" ? "num" : l}`}>{l}</li>}
+                  <ArtistRow a={a} dates={dates} showAdded={sort === "new"} />
+                </Fragment>
+              );
+            })}
           </ol>
         ) : (
           <p className="count">

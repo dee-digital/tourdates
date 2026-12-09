@@ -270,6 +270,8 @@ export type ArtistListing = ArtistRef & {
   dates: ArtistDate[];
   /** Their most recent gig that has been and gone. */
   last_date: string | null;
+  /** The Sydney date we first listed them, for the "New to the site" sort. */
+  added: string;
 };
 
 /** Every act on the site with their upcoming dates, for the filterable artists page. */
@@ -279,11 +281,12 @@ export async function listArtistsForBrowser(): Promise<ArtistListing[]> {
            COALESCE(json_agg(json_build_object('d', e.event_date::text, 'free', e.is_free,
                       'suburb', v.suburb, 'region_slug', r.slug) ORDER BY e.event_date)
                     FILTER (WHERE e.event_date >= ${TODAY}), '[]') AS dates,
-           max(e.event_date) FILTER (WHERE e.event_date < ${TODAY})::text AS last_date
+           max(e.event_date) FILTER (WHERE e.event_date < ${TODAY})::text AS last_date,
+           (a.created_at AT TIME ZONE 'Australia/Sydney')::date::text AS added
     FROM artists a JOIN event_artists ea ON ea.artist_id = a.id
     JOIN events e ON e.id = ea.event_id AND ${VISIBLE} AND ${LIVE_E}
     JOIN venues v ON v.id = e.venue_id LEFT JOIN regions r ON r.id = v.region_id
-    GROUP BY a.id, a.slug, a.name, a.genre_keys
+    GROUP BY a.id, a.slug, a.name, a.genre_keys, a.created_at
     ORDER BY a.name`);
 }
 
