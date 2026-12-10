@@ -33,7 +33,7 @@ export default async function Home() {
                 </p>
               </>
             )}
-            <h1 className="display">What&apos;s on <b>{region.nickname ?? region.name}</b></h1>
+            <h1 className="display">What&apos;s on the <b>{region.name}</b></h1>
             {region.intro && <p className="lede">{region.intro}</p>}
             {others.length > 0 && (
               <p className="region-pick">
