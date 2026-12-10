@@ -160,12 +160,15 @@ export default function GigBrowser({
   );
   // On the home page the Tonight panel covers today, so the list carries on from tomorrow.
   // Only when the chosen range includes today (Next 7 days, All dates, or a weekend we're already in).
-  const rangeIncludesToday = when === "week" || when === "all" || (when === "weekend" && weekendRange(today)[0] === today);
+  const rangeIncludesToday = when === "tonight" || when === "week" || when === "all" || (when === "weekend" && weekendRange(today)[0] === today);
   const panelShown = Boolean(showTonight && rangeIncludesToday && tonight.length > 0);
   const shown = panelShown ? listed.filter((g) => g.event_date !== today) : listed;
   const onNow = now ? tonight.filter((g) => isOnNow(g, now.minutes)) : [];
   const later = tonight.filter((g) => !onNow.includes(g));
   const label = WHEN.find((w) => w.key === when)!.label.toLowerCase();
+  // On the Tonight view the panel is the whole list, so the count is tonight's gigs, not "0 more".
+  const countN = when === "tonight" && panelShown ? tonight.length : shown.length;
+  const moreWord = panelShown && when !== "tonight" ? "more " : "";
 
   return (
     <div className="browser">
@@ -227,7 +230,7 @@ export default function GigBrowser({
 
       <div className="count-row">
         <p className="count" aria-live="polite">
-          {shown.length} {panelShown ? "more " : ""}gig{shown.length === 1 ? "" : "s"}{" "}
+          {countN} {moreWord}gig{countN === 1 ? "" : "s"}{" "}
           {when === "all" ? "coming up" : when === "week" ? "in the next 7 days" : label}
           {when === "weekend" || when === "nextweekend"
             ? ` (${rangeLabel(when === "weekend" ? weekendRange(today) : nextWeekendRange(today))})` : ""}
