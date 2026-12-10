@@ -103,11 +103,11 @@ if ev:
         out.append("INSERT INTO event_artists (event_id,artist_id,billing_order) SELECT e.id, a.id, x.o FROM (VALUES "
                    + ",".join(f"({q(r['es'])},{q(r['asl'])},{r['billing_order']})" for r in ea)
                    + ") AS x(es,asl,o) JOIN events e ON e.slug=x.es JOIN artists a ON a.slug=x.asl ON CONFLICT DO NOTHING")
-    si = c.execute("""SELECT e.slug AS es, s.kind, s.url, si.verified FROM sightings si JOIN events e ON e.id=si.event_id
+    si = c.execute("""SELECT e.slug AS es, s.kind, s.url, si.url AS su, si.verified FROM sightings si JOIN events e ON e.id=si.event_id
                       JOIN sources s ON s.id=si.source_id WHERE si.event_id = ANY(%s)""", (eids,)).fetchall()
-    out.append("INSERT INTO sightings (event_id,source_id,url,raw,verified) SELECT e.id, s.id, s.url, '{\"seed\":true}'::jsonb, x.v FROM (VALUES "
-               + ",".join(f"({q(r['es'])},{q(r['kind'])},{q(r['url'])},{q(r['verified'])})" for r in si)
-               + ") AS x(es,k,u,v) JOIN events e ON e.slug=x.es JOIN sources s ON s.kind=x.k AND s.url=x.u")
+    out.append("INSERT INTO sightings (event_id,source_id,url,raw,verified) SELECT e.id, s.id, COALESCE(x.su, s.url), '{\"seed\":true}'::jsonb, x.v FROM (VALUES "
+               + ",".join(f"({q(r['es'])},{q(r['kind'])},{q(r['url'])},{q(r['su'])},{q(r['verified'])})" for r in si)
+               + ") AS x(es,k,u,su,v) JOIN events e ON e.slug=x.es JOIN sources s ON s.kind=x.k AND s.url=x.u")
     out.append("UPDATE venues SET last_gig_seen_at = now() WHERE slug IN (" + ",".join(sorted({q(e['vslug']) for e in ev})) + ")")
 # Gigs already in Neon: times, prices and ticket links found on a later read (e.g. by following a gig through
 # to its ticket page) overwrite Neon's; a value the local row doesn't have never blanks Neon's.
