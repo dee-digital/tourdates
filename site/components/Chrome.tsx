@@ -52,7 +52,7 @@ export async function Freshness() {
   if (!t?.last_checked) return null;
   return (
     <div className="freshness">
-      Checked weekly against {plural(t.sources, "venue and ticketing source")} · updated {longDate(t.last_checked)}
+      Compiled weekly from {plural(t.sources, "public source")} · last updated {longDate(t.last_checked)}
     </div>
   );
 }
