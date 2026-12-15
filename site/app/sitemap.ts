@@ -5,7 +5,7 @@ import { liveRegions, regionPath, suburbPath } from "@/lib/regions";
 import { SITE_URL } from "@/lib/format";
 import { REHEARSAL_REGIONS } from "@/lib/rehearsal";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [rows, areas, regions] = await Promise.all([sitemapRows(), listAreas(), liveRegions()]);

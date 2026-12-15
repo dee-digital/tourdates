@@ -7,7 +7,7 @@ import { breadcrumbLd, itemListLd } from "@/lib/jsonld";
 import { listAreas, listVenues, upcomingGigs } from "@/lib/queries";
 import { allRegions, getRegion, regionPath, slugify, suburbPath } from "@/lib/regions";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

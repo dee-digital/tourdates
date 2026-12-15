@@ -6,7 +6,7 @@ import { upcomingGigs } from "@/lib/queries";
 import { coverage, liveRegions, regionZones } from "@/lib/regions";
 import { todaySydney } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 
 export async function generateMetadata(): Promise<Metadata> {
   const regions = await liveRegions();

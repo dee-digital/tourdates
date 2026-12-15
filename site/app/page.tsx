@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/Chrome";
 import { siteLd } from "@/lib/jsonld";
 import { HEROES, heroSrc } from "@/lib/heroes";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 
 /** The home page is the first live region's guide; once there are several, it also offers the others. */
 export default async function Home() {

@@ -8,7 +8,7 @@ import { GENRES, genreBySlug } from "@/lib/genres";
 import { genreArtists, genreCounts, upcomingGigs } from "@/lib/queries";
 import { coverage, liveRegions } from "@/lib/regions";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 export const dynamicParams = false;
 
 export function generateStaticParams() {

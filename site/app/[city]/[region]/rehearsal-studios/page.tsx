@@ -6,7 +6,7 @@ import { breadcrumbLd } from "@/lib/jsonld";
 import { allRegions, getRegion, regionPath } from "@/lib/regions";
 import { KIND_LABEL, REHEARSAL_CHECKED, REHEARSAL_REGIONS, rehearsalStudios, type Studio, type StudioKind } from "@/lib/rehearsal";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

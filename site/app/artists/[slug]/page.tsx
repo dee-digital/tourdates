@@ -10,7 +10,7 @@ import { genre } from "@/lib/genres";
 import { coverage, liveRegions } from "@/lib/regions";
 import { clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

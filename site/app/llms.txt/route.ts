@@ -3,7 +3,7 @@ import { listAreas, listVenues, totals, upcomingGigs } from "@/lib/queries";
 import { SITE_URL, entryLabel, longDate, timeRange } from "@/lib/format";
 import { coverage, liveRegions, regionPath, suburbPath } from "@/lib/regions";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 
 /** A plain-text map of the site for AI assistants (https://llmstxt.org). */
 export async function GET() {

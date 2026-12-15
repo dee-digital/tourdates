@@ -10,7 +10,7 @@ import { getVenue, listVenues, pastGigs, upcomingGigs } from "@/lib/queries";
 import { clock, hostOf, longDate, shortDate } from "@/lib/format";
 import { mapsUrl } from "@/lib/gigview";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 export const dynamicParams = true;
 
 export async function generateStaticParams() {

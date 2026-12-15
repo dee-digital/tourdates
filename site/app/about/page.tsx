@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Crumbs, Stat } from "@/components/Chrome";
 import { totals } from "@/lib/queries";
 
-export const revalidate = 3600;
+export const revalidate = 86400; // daily; the crawl refreshes changed pages straight away via /api/revalidate
 
 export const metadata: Metadata = {
   title: "How the listings work",
