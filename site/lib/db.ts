@@ -1,4 +1,5 @@
 import { Client, Pool, types } from "pg";
+import { neon, types as neonTypes } from "@neondatabase/serverless";
 
 // Keep DATE, TIME and NUMERIC as plain values: a gig on 11 Dec must never
 // shift to 10 Dec because the server runs in UTC.
@@ -70,7 +71,36 @@ async function withConnectionSlot<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+// On Workers the free plan allows 10 ms of CPU per request. Opening a TCP + TLS + SCRAM
+// connection for every query (an artist page used to do ~20) burns that on its own, so for a
+// Neon database queries go over Neon's HTTP endpoint instead: one fetch each, no handshake,
+// no connection limit to queue on. Anything else keeps the per-query pg connection below.
+const useNeonHttp = onWorkers && /neon\.tech/.test(process.env.DATABASE_URL ?? "");
+
+// Same value shapes as the pg parsers registered at the top of this file.
+const neonParsers: Record<number, (v: string) => unknown> = {
+  1082: (v) => v,
+  1083: (v) => v,
+  1184: (v) => v,
+  1114: (v) => v,
+  1700: (v) => parseFloat(v),
+  20: (v) => parseInt(v, 10),
+};
+const neonTypesConfig = {
+  getTypeParser: (oid: number, format?: unknown) =>
+    neonParsers[oid] ?? (neonTypes.getTypeParser as (o: number, f?: unknown) => (v: string) => unknown)(oid, format),
+};
+
+let neonSql: ReturnType<typeof neon> | undefined;
+
+async function neonHttpQuery(sql: string, params: unknown[]) {
+  neonSql ??= neon(process.env.DATABASE_URL!);
+  const rows = await neonSql.query(sql, params as unknown[], { types: neonTypesConfig as never });
+  return { rows: rows as unknown[] };
+}
+
 async function workersQuery(sql: string, params: unknown[]) {
+  if (useNeonHttp) return neonHttpQuery(sql, params);
   return withConnectionSlot(() => workersQueryNow(sql, params));
 }
 

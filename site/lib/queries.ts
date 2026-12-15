@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { one, query } from "./db";
 
 const TODAY = "(now() AT TIME ZONE 'Australia/Sydney')::date";
@@ -67,7 +68,7 @@ const GIG_SELECT = `
                      WHERE ea.event_id = e.id GROUP BY u.k) g), '{}') AS genres
   FROM events e JOIN venues v ON v.id = e.venue_id LEFT JOIN regions r ON r.id = v.region_id`;
 
-export async function upcomingGigs(opts: {
+async function upcomingGigsUncached(opts: {
   venue?: string; artist?: string; musician?: string; suburb?: string; genre?: string; region?: string; days?: number; limit?: number;
 } = {}): Promise<Gig[]> {
   const where = [VISIBLE, `e.event_date >= ${TODAY}`, "v.status <> 'hidden'"];
@@ -99,7 +100,7 @@ export async function upcomingGigs(opts: {
     ORDER BY e.event_date, e.start_time NULLS LAST, e.title LIMIT $${params.length}`, params);
 }
 
-export async function pastGigs(opts: { venue?: string; artist?: string; limit?: number }): Promise<Gig[]> {
+async function pastGigsUncached(opts: { venue?: string; artist?: string; limit?: number }): Promise<Gig[]> {
   const where = ["e.publish_state IN ('published','tbc')", `e.event_date < ${TODAY}`];
   if (!opts.venue) where.push(LIVE_V);
   const params: unknown[] = [];
@@ -123,7 +124,7 @@ export type GigDetail = Gig & {
   venue: Venue;
 };
 
-export async function getGig(slug: string): Promise<GigDetail | null> {
+async function getGigUncached(slug: string): Promise<GigDetail | null> {
   const gig = await one<Gig & { id: number; venue_id: number; confidence: number }>(
     `${GIG_SELECT.replace("SELECT e.slug", "SELECT e.id, e.venue_id, e.confidence, e.slug")}
      WHERE e.slug = $1 AND (e.publish_state IN ('published','tbc') OR e.status <> 'scheduled')`, [slug]);
@@ -172,7 +173,7 @@ export type ArtistStats = {
   usual_start: string | null;
 };
 
-export async function getArtist(slug: string) {
+async function getArtistUncached(slug: string) {
   const artist = await one<Artist>("SELECT * FROM artists WHERE slug = $1", [slug]);
   if (!artist) return null;
   const [media, stats, billedWith, venues, members, alsoIn] = await Promise.all([
@@ -226,7 +227,7 @@ export type Member = {
 
 export type Musician = { id: number; slug: string; name: string; updated_at: string; own: ArtistRef | null };
 
-export async function getMusician(slug: string) {
+async function getMusicianUncached(slug: string) {
   const m = await one<Musician>(`
     SELECT m.id, m.slug, m.name, m.updated_at,
            (SELECT json_build_object('slug', a.slug, 'name', a.name) FROM artists a WHERE a.id = m.artist_id) AS own
@@ -320,7 +321,7 @@ export type VenueStats = {
   nights: { day: string; n: number }[];
 };
 
-export async function getVenue(slug: string) {
+async function getVenueUncached(slug: string) {
   const venue = await one<Venue>(`SELECT v.*, r.slug AS region_slug, r.name AS region_name, r.city_slug,
                                         r.status AS region_status
                                  FROM venues v LEFT JOIN regions r ON r.id = v.region_id
@@ -468,3 +469,19 @@ export async function sitemapRows() {
     UNION ALL
     SELECT '/venues/' || v.slug, to_char(v.updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') FROM venues v WHERE ${LIVE_V}`);
 }
+
+// ---- per-request de-duplication ----------------------------------------------
+// generateMetadata and the page body both ask for the same rows, and a gig page asks for every
+// act on the bill. React's cache() makes the repeats free within one render, which matters on
+// Cloudflare's free plan where each render gets about 10 ms of CPU.
+const byKey = <A extends unknown[], R>(fn: (...a: A) => Promise<R>) => {
+  const cached = cache((key: string) => fn(...(JSON.parse(key) as A)));
+  return (...a: A) => cached(JSON.stringify(a));
+};
+
+export const upcomingGigs = byKey(upcomingGigsUncached);
+export const pastGigs = byKey(pastGigsUncached);
+export const getGig = byKey(getGigUncached);
+export const getArtist = byKey(getArtistUncached);
+export const getMusician = byKey(getMusicianUncached);
+export const getVenue = byKey(getVenueUncached);
