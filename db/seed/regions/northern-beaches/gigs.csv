@@ -251,7 +251,7 @@ date,time,artist,event,venue,entry,instagram,about,source,tickets
 2026-12-27,4:30pm–7:30pm,Mick on Wheels,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
 2027-01-02,8:30pm–11:30pm,Chosen Few,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
 2027-01-03,4:30pm–7:30pm,Rocatac,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
-2027-01-08,8:30pm–11:30pm,The Waves,,The Beach Club Collaroy,,,,https://thebeachclub.com.au/whats-on/,
+2027-01-08,8:30pm–11:30pm,The Waves,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
 2027-01-09,8:30pm–11:30pm,All Get Out,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
 2027-01-10,4:30pm–7:30pm,Rebecca Johnson Band,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
 2027-01-15,8:30pm–11:30pm,Flashbax,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
@@ -384,3 +384,9 @@ date,time,artist,event,venue,entry,instagram,about,source,tickets
 2027-01-22,6pm,Hamish Baker,,Quakers Hat Brewing,,,,https://www.instagram.com/quakers_hat/,
 2027-01-23,6pm,Ian Robertson,,Quakers Hat Brewing,,,,https://www.instagram.com/quakers_hat/,
 2027-01-29,6pm,Acoustica,,Quakers Hat Brewing,,,,https://www.instagram.com/quakers_hat/,
+2027-01-24,4:30pm–7:30pm,Up & Away,,The Beach Club Collaroy,Free,,,https://thebeachclub.com.au/whats-on/,
+2027-01-28,From 8:30pm,Steve Bourk,Nowhere Fast Regional Tour,Avalon Beach RSL,,,,https://allevents.in/mona-vale/music,
+2027-01-29,7:30pm,Horrorshow,In Heat Tour,Felons Barrel Room,,,,https://allevents.in/manly-ns/music,
+2027-01-29,7:30pm,Grieves,In Heat Tour,Felons Barrel Room,,,Seattle hip hop artist,https://allevents.in/manly-ns/music,
+2027-02-26,7pm,The Chats,,Felons Barrel Room,,,Queensland pub punk band,https://allevents.in/manly-ns/music,
+2027-05-22,,The Album Show,The Album Show presents 80's Movie Night – The Soundtrack,Pittwater RSL,,,Singers and a live band performing hits from 1980s films,https://www.pittwaterrsl.com.au/specialevents,https://www.pittwaterrsl.com.au/the-album-show-presents-80-s-movie-night-the-soundtrack
