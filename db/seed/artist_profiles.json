@@ -1,0 +1,49 @@
+{
+  "_readme": "Long-form artist profiles for the About section of artist pages. Keyed by the artist's name as it appears in gigs.csv (case doesn't matter). Written in the site's own voice, but every fact must come from a page listed in `sources`; opinions are ours, facts are not. `checked` is the date the facts were last researched. Load with `tourdates profiles` (or `tourdates profiles --sql` for Neon).",
+  "PLUMP DJs": {
+    "about": [
+      "If you were on a dancefloor anywhere around the turn of the millennium, there's a fair chance a Plump DJs record was the one that tipped the room over. Andy Gardner and Lee Rous are a London duo who met in the late '90s around Freskanova, a west London label making breakbeat before the scene had settled on a name for it. Andy had already been part of Strike, whose \"U Sure Do\" went to number 4 in the UK in 1995, and Lee was DJing and running the Passenger nights in Kings Cross.",
+      "Their first record, \"Plumpy Chunks\" / \"Electric Disco\", came out on Finger Lickin' in 1999, and the debut album A Plump Night Out followed in 2000. It's still the one most people think of first: fat basslines, big drum breaks and plenty of funk. They stayed with Finger Lickin' for a decade, through Eargasm (2003, with Gary Numan and Lamb's Lou Rhodes guesting), Saturday Night Lotion (2005) and Headthrash (2008), held a long residency at London's Fabric, and in 2008 became the first winners of Beatport's Best Breakbeat Artist award.",
+      "In 2010 they started their own label, Grand Hotel, for their own records and the newer acts they rate, and their sound widened to take in electro, acid and bass alongside the breaks. \"Light Fantastic\" was one of Mixmag's tunes of 2011, and the Dirty Weekend mix album followed in 2012. Their remix list runs from Orbital and Fatboy Slim to Moby, Mark Ronson and deadmau5.",
+      "Australia has always loved them back. In 2026 they toured here for the 25th anniversary of A Plump Night Out, with shows in Sydney (Felons on Manly Wharf among them), Byron Bay, the Sunshine Coast, Brisbane, Melbourne and Canberra."
+    ],
+    "facts": [
+      { "label": "From", "value": "London, England" },
+      { "label": "Together since", "value": "The late 1990s (first record 1999)" },
+      { "label": "Sound", "value": "Breakbeat, with electro, house and acid" },
+      { "label": "Label", "value": "Grand Hotel Records, their own (since 2010)" },
+      { "label": "Earlier labels", "value": "Finger Lickin' Records (1999–2009)" },
+      { "label": "Awards", "value": "Beatport Best Breakbeat Artist 2008, the first winners" }
+    ],
+    "records": [
+      { "title": "A Plump Night Out", "year": 2000, "kind": "Album" },
+      { "title": "Eargasm", "year": 2003, "kind": "Album" },
+      { "title": "Saturday Night Lotion", "year": 2005, "kind": "Album" },
+      { "title": "Headthrash", "year": 2008, "kind": "Album" },
+      { "title": "Elastic Breaks", "year": 2001, "kind": "Mix, Mixmag cover CD" },
+      { "title": "FabricLive.08", "year": 2003, "kind": "Mix" },
+      { "title": "Global Underground", "year": 2009, "kind": "Mix" },
+      { "title": "Dirty Weekend", "year": 2012, "kind": "Mix, Grand Hotel" }
+    ],
+    "known_for": [
+      "The Push",
+      "Plumpy Chunks",
+      "Rocket Soul",
+      "The Funk Hits the Fan (feat. Eddie Bo)",
+      "Creepshow",
+      "System Addict",
+      "Light Fantastic",
+      "Gobbstopper"
+    ],
+    "sources": [
+      "https://en.wikipedia.org/wiki/Plump_DJs",
+      "https://en.wikipedia.org/wiki/Strike_(band)",
+      "https://ra.co/dj/plumpdjs/biography",
+      "https://www.sputnikmusic.com/band/Plump+DJs",
+      "https://djmag.com/node/3075",
+      "https://www.shazam.com/artist/plump-djs/31464235",
+      "https://www.moshtix.com.au/v2/event/tmrw-music-pres-plump-djs-friends/200234"
+    ],
+    "checked": "2026-12-19"
+  }
+}

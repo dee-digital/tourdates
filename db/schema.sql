@@ -230,3 +230,8 @@ CREATE TABLE IF NOT EXISTS lineup_submissions (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
   handled_at  TIMESTAMPTZ
 );
+
+-- Long-form "About" section for an artist page: story paragraphs in the site's voice, facts at a glance,
+-- records and best-known songs, and the pages it was researched from. Filled only from
+-- db/seed/artist_profiles.json (see pipeline/tourdates/profiles.py).
+ALTER TABLE artists ADD COLUMN IF NOT EXISTS profile JSONB;

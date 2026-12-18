@@ -126,6 +126,14 @@ export function artistLd(a: Artist, upcoming: Gig[], media: Media[], members: Me
     ...(a.bio ? { description: a.bio } : {}),
     ...(genreNames(a).length ? { genre: genreNames(a) } : {}),
     ...(a.hometown ? { foundingLocation: { "@type": "Place", name: a.hometown } } : {}),
+    ...(a.profile?.records?.length ? {
+      album: a.profile.records.map((r) => ({
+        "@type": "MusicAlbum",
+        name: r.title,
+        ...(r.year ? { datePublished: String(r.year) } : {}),
+        ...(r.kind?.startsWith("Mix") ? { albumProductionType: "https://schema.org/DJMixAlbum" } : {}),
+      })),
+    } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     ...(videos.length ? {
       subjectOf: videos.map((v) => ({

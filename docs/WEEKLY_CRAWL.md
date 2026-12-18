@@ -108,3 +108,12 @@ comes from a member or manager and looks right: real names, a sensible number of
 photos or billing. A fan's line-up needs a published source like any other (`basis=web`). Never copy the
 `contact` value anywhere. Then set `handled_at = now()` on the row, whether added or not.
 Facebook "About" pages and booking agency pages count as published sources.
+
+## Artist profiles (About sections)
+
+Longer write-ups for artist pages live in `db/seed/artist_profiles.json`, keyed by the artist's name as listed.
+Each has story paragraphs (`about`, in the site's own voice), facts at a glance (`facts`: origin, label, awards…),
+`records`, `known_for` songs, the `sources` it was researched from, and the `checked` date. Opinions can be ours;
+every fact must come from a listed source. These are written on request, not by the weekly crawl. Load with
+`tourdates profiles`; `tourdates profiles --sql` prints the SQL for Neon (run `tourdates migrate` against Neon once
+first, or `ALTER TABLE artists ADD COLUMN IF NOT EXISTS profile JSONB;`).

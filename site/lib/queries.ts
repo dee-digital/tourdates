@@ -159,7 +159,19 @@ export type Artist = {
   hometown: string | null;
   genres: string[];
   genre_keys: string[];
+  /** Researched About section, from db/seed/artist_profiles.json. See pipeline/tourdates/profiles.py. */
+  profile: Profile | null;
   updated_at: string;
+};
+
+export type Profile = {
+  about: string[];
+  facts?: { label: string; value: string }[];
+  records?: { title: string; year?: number; kind?: string }[];
+  known_for?: string[];
+  sources: string[];
+  /** ISO date the facts were last researched. */
+  checked?: string;
 };
 
 export type ArtistStats = {

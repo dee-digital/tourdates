@@ -5,7 +5,7 @@ import { Crumbs, JsonLd, Stat } from "@/components/Chrome";
 import { GigListFlat } from "@/components/GigList";
 import { InstagramPost, SpotifyArtist, YouTubeLite } from "@/components/Embeds";
 import { artistLd, breadcrumbLd } from "@/lib/jsonld";
-import { getArtist, listArtists, pastGigs, upcomingGigs, type Member } from "@/lib/queries";
+import { getArtist, listArtists, pastGigs, upcomingGigs, type Member, type Profile } from "@/lib/queries";
 import { genre } from "@/lib/genres";
 import { coverage, liveRegions } from "@/lib/regions";
 import { clock, hostOf, longDate, shortDate, timeRange, todaySydney } from "@/lib/format";
@@ -124,6 +124,8 @@ export default async function ArtistPage({ params }: Props) {
           {stats.first_seen && stats.first_seen < todaySydney() ? ` since ${longDate(stats.first_seen)}` : ""}.
         </p>
       </section>
+
+      {artist.profile && <About name={artist.name} profile={artist.profile} />}
 
       <div className="grid-2">
         <section aria-labelledby="dates" className="card stack">
@@ -257,6 +259,56 @@ function Members({ name, slug, members }: { name: string; slug: string; members:
         ))}
       </ul>
       <LineupForm slug={slug} name={name} />
+    </section>
+  );
+}
+
+/** The researched About section: the story on the left, facts at a glance on the right. */
+function About({ name, profile }: { name: string; profile: Profile }) {
+  const { about, facts = [], records = [], known_for: songs = [], sources, checked } = profile;
+  const month = checked ? new Date(`${checked}T00:00:00`).toLocaleDateString("en-AU", { month: "long", year: "numeric" }) : null;
+  return (
+    <section aria-labelledby="about" className="card about">
+      <div className="about-story">
+        <h2 id="about" className="h2">About {name}</h2>
+        {about.map((p, i) => <p key={i}>{p}</p>)}
+      </div>
+      <aside className="about-facts" aria-label={`${name} at a glance`}>
+        {facts.length > 0 && (
+          <dl className="glance">
+            {facts.map((f) => (
+              <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>
+            ))}
+          </dl>
+        )}
+        {records.length > 0 && (
+          <div className="stack" style={{ gap: 10 }}>
+            <h3 className="kicker">Records</h3>
+            <ol className="records">
+              {records.map((r) => (
+                <li key={`${r.title}-${r.year ?? ""}`}>
+                  <span className="yr">{r.year ?? ""}</span>
+                  <span><b>{r.title}</b>{r.kind && <small>{r.kind}</small>}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {songs.length > 0 && (
+          <div className="stack" style={{ gap: 10 }}>
+            <h3 className="kicker">Start with</h3>
+            <ul className="songs">{songs.map((s) => <li key={s}>{s}</li>)}</ul>
+          </div>
+        )}
+      </aside>
+      <p className="src about-src">
+        Researched from{" "}
+        {sources.map((u, i) => (
+          <span key={u}>{i > 0 && (i === sources.length - 1 ? " and " : ", ")}
+            <a href={u} target="_blank" rel="noopener nofollow">{hostOf(u)}</a></span>
+        ))}
+        {month && `. Last checked ${month}`}.
+      </p>
     </section>
   );
 }
