@@ -125,8 +125,6 @@ export default async function ArtistPage({ params }: Props) {
         </p>
       </section>
 
-      {artist.profile && <About name={artist.name} profile={artist.profile} />}
-
       <div className="grid-2">
         <section aria-labelledby="dates" className="card stack">
           <div className="stack" style={{ gap: 4 }}>
@@ -200,6 +198,8 @@ export default async function ArtistPage({ params }: Props) {
           )}
         </div>
       </div>
+
+      {artist.profile && <About name={artist.name} profile={artist.profile} />}
 
       {(videos.length > 0 || artist.spotify_artist_id) && (
         <section aria-labelledby="watch" className="card stack">
